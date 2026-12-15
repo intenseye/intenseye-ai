@@ -1,0 +1,8 @@
+{
+  "mcpServers": {
+    "intenseye": {
+      "type": "http",
+      "url": "https://api.intenseye.com/v3/mcp"
+    }
+  }
+}

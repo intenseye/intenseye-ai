@@ -1,0 +1,18 @@
+{
+  "name": "intenseye-ai",
+  "displayName": "Intenseye",
+  "version": "0.1.9",
+  "description": "Daily safety briefings, alert investigations and corrective tasks",
+  "author": {
+    "name": "Intenseye AI Team"
+  },
+  "homepage": "https://www.intenseye.com",
+  "repository": "https://github.com/intenseye/intenseye-ai",
+  "license": "Apache-2.0",
+  "keywords": [
+    "intenseye",
+    "safety",
+    "ehs",
+    "mcp"
+  ]
+}

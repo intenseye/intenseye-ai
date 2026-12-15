@@ -1,0 +1,26 @@
+{
+  "name": "intenseye-ai",
+  "owner": {
+    "name": "Intenseye AI Team"
+  },
+  "metadata": {
+    "description": "Intenseye safety data and workflows for AI assistants"
+  },
+  "plugins": [
+    {
+      "name": "intenseye-ai",
+      "source": "./plugins/intenseye-ai",
+      "version": "0.1.9",
+      "description": "Daily safety briefings, alert investigations and corrective tasks",
+      "author": {
+        "name": "Intenseye AI Team"
+      },
+      "keywords": [
+        "intenseye",
+        "safety",
+        "ehs",
+        "mcp"
+      ]
+    }
+  ]
+}
