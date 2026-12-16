@@ -6,7 +6,11 @@
   "author": {
     "name": "Intenseye AI Team"
   },
+  "icon": ".claude-plugin/icon.png",
   "homepage": "https://www.intenseye.com",
+  "documentationUrl": "https://github.com/intenseye/intenseye-ai/blob/main/plugins/intenseye-ai/README.md",
+  "supportUrl": "https://www.intenseye.com/contact-us",
+  "privacyPolicyUrl": "https://www.intenseye.com/privacy-policy",
   "repository": "https://github.com/intenseye/intenseye-ai",
   "license": "Apache-2.0",
   "keywords": [
