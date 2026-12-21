@@ -1,1 +1,0 @@
-{"data": [{"use_case_id": "group:32d611b5-2791-433a-ba4d-470f8dfa858d:PSIF:loading-dock-walk-in", "use_case_name": "Loading dock walk-in", "use_case_slug": "CUSTOM", "use_case_type": "PSIF", "safety_score": null, "risk_exposure_seconds": null, "psif_alert_count": 4}]}

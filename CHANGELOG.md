@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.1.11
+
+- The plugin's test files are no longer part of the download.
+
+The four skills haven't changed.
+
 ## 0.1.10
 
 - The README lists the connector's current permissions and names the AI models behind Chief and Cosmos.
