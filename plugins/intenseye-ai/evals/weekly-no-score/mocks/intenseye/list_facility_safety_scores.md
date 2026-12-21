@@ -1,1 +1,0 @@
-{"data": [{"facility_id": "fac_S64RWGC5P4A4X6FG2F24PE061Y", "facility_name": "North Plant", "safety_score": null, "risk_exposure_seconds": null, "psif_alert_count": 4}, {"facility_id": "fac_KZNDJWBK4S0Q9KVBDDNMDN1VRS", "facility_name": "South Plant", "safety_score": null, "risk_exposure_seconds": null, "psif_alert_count": 0}]}
