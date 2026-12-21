@@ -1,12 +1,11 @@
 {
   "name": "intenseye-ai",
   "displayName": "Intenseye",
-  "version": "0.1.9",
+  "version": "0.1.10",
   "description": "Daily safety briefings, alert investigations and corrective tasks",
   "author": {
     "name": "Intenseye AI Team"
   },
-  "icon": ".claude-plugin/icon.png",
   "homepage": "https://www.intenseye.com",
   "documentationUrl": "https://github.com/intenseye/intenseye-ai/blob/main/plugins/intenseye-ai/README.md",
   "supportUrl": "https://www.intenseye.com/contact-us",
