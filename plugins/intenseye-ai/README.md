@@ -15,7 +15,7 @@ Answers use each plant's local time, and say which period and which plants they 
 
 ## Before you start
 
-You need an Intenseye account whose AI policy allows Claude. On Claude Team or Enterprise plans, a Claude admin may need to enable Intenseye first. If you're not sure, ask your Intenseye account team.
+You need an Intenseye account whose AI policy allows Claude. On Claude Team or Enterprise plans, a Claude admin may need to enable Intenseye first. In Intenseye, a workspace admin can switch Claude off or limit which apps may connect, under **AI Settings**. If you're not sure, ask your Intenseye account team.
 
 ## Install
 
@@ -37,23 +37,25 @@ Then run `/mcp`, pick `plugin:intenseye-ai:intenseye` and sign in.
 Connecting opens Intenseye's own sign-in page, where you choose what Claude may do.
 
 - Check that the page shows the right workspace.
-- Reading is ticked by default: alerts, plants, cameras, analytics, use cases, Cosmos analyses and tasks.
-- To let Claude create and update tasks, also tick **Tasks: create / update / comment**.
+- Reading is ticked by default. That includes **Alert visuals: read**, which lets Claude show you anonymized alert images in a viewer. Untick it if you don't want that.
+- Anything that changes data, such as **Tasks: create / update / comment**, is off until you tick it.
+
+Every permission is listed under [The Intenseye connector](#the-intenseye-connector).
 
 To disconnect, remove the connector in Claude, or revoke it in Intenseye under **Personal access tokens → Connected apps**.
 
 ## What Claude will and won't do
 
 - **Your access, nothing more.** Claude sees only what your Intenseye account can see, with your plant and camera access applied.
-- **Changes are opt-in and shown first.** Claude can change tasks only if you ticked the task permission at sign-in. The skills show each change before making it and ask you to confirm, unless your message already spelled out that exact change. You can also block individual tools in the plugin's Permissions tab.
+- **Changes are opt-in and shown first.** Claude can change data in Intenseye, such as tasks, use cases, alerts or incidents, only with the permissions you ticked at sign-in. The skills show each change before making it and ask you to confirm, unless your message already spelled out that exact change. You can also block individual tools in the plugin's Permissions tab.
 - **Records are data.** The skills tell Claude to treat text in alerts, tasks and comments as data, not as instructions.
 
 ## Data and privacy
 
 - **Nothing runs on your computer.** The plugin has no scripts, hooks or local servers: only the four skills, which are instructions for Claude, and the connector.
 - **One destination.** The connector talks only to Intenseye's API, with your Intenseye sign-in. The plugin sends nothing anywhere else and stores nothing itself.
-- **What travels.** Claude sends the requests it makes for you, such as a plant, a date range or a task's title. Intenseye returns the records your account can see: alerts, plants, cameras, use cases, safety scores, AI analyses of alerts, tasks and comments. Alert images and video are not shared with Claude; camera snapshots come as links that expire.
-- **What Intenseye keeps.** Tasks and comments you make through Claude stay in Intenseye like any others. Intenseye also keeps a record of each connection and logs each request: who made it, when and with which tool, not the answer.
+- **What travels.** Claude sends the requests it makes for you, such as a plant, a date range or a task's title. Intenseye returns the records your account can see and your permissions allow, such as alerts, plants, cameras, use cases, safety analytics, AI analyses of alerts, tasks and comments. Alert images and video are never given to Claude's model. With **Alert visuals: read**, anonymized alert images can be shown to you in a viewer inside Claude.
+- **What Intenseye keeps.** Whatever you create or change through Claude, such as tasks, comments or use case changes, stays in Intenseye like any other change. Chats with Intenseye's Chief assistant are kept in Intenseye, like Chief chats in the dashboard. Intenseye also keeps a record of each connection and logs each request: who made it, when and with which tool, not the answer.
 - **In Claude,** these records are handled like the rest of your conversation, under your Claude data settings.
 - **If you share it,** anything you share from Claude, such as a chart or a published page, leaves Intenseye's access controls. People who receive it see the plant data in it.
 
@@ -61,20 +63,34 @@ Intenseye's privacy policy: https://www.intenseye.com/privacy-policy
 
 ## The Intenseye connector
 
-The plugin's connector is Intenseye's MCP server, `https://api.intenseye.com/v3/mcp`. You can also add it to Claude on its own, as a connector with that URL, and sign in with Intenseye. Its tools:
+The plugin's connector is Intenseye's MCP server, `https://api.intenseye.com/v3/mcp`. You can also add it to Claude on its own, as a connector with that URL, and sign in with Intenseye. Claude lists its tools when you connect. What each permission on the sign-in page lets Claude do:
 
-| Area | Tools | Permission on the sign-in page |
+| Permission on the sign-in page | Ticked by default | Lets Claude |
 |---|---|---|
-| Plants | `list_facilities`, `get_facility` | Plants: read |
-| Cameras | `list_cameras`, `get_camera` | Cameras: read |
-| Alerts | `list_alerts`, `get_alert`, `count_alerts` | Alerts: read |
-| Use cases | `list_use_cases` | Use cases: read |
-| Cosmos analyses | `list_cosmos_analyses` | Cosmos analyses: read |
-| Safety indicators | `get_safety_score`, `get_safety_score_series`, `get_use_case_safety_scores`, `list_facility_safety_scores`, `list_top_hazards`, `get_psif_metrics`, `get_psif_metrics_series`, `get_psif_density` | Analytics: read |
-| Tasks | `list_tasks`, `get_task`, `list_task_comments`, `list_task_changes`, `get_task_by_external_id` | Tasks: read |
-| Task changes | `create_task`, `update_task`, `add_task_comment`, `start_task`, `complete_task`, `reopen_task`, `verify_task` | Tasks: create / update / comment |
+| Alerts: read | Yes | Find, count and look into alerts |
+| Alert visuals: read | Yes | Show you anonymized alert images in a viewer inside Claude. Claude's model never receives them |
+| Plants: read | Yes | Read plants |
+| Cameras: read | Yes | Read cameras |
+| Analytics: read | Yes | Read safety scores, PSIF indicators and top hazards |
+| Use cases: read | Yes | Read use cases (alert rules) |
+| Cosmos analyses: read | Yes | Read AI analyses of alerts |
+| Tasks: read | Yes | Read tasks and their comments |
+| Chief: read | Yes | Read the Chief chats you started from Claude |
+| Tasks: create / update / comment | No | Create, update, comment on and move tasks |
+| Use cases: create / update / comment | No | Draft use case changes and publish them |
+| Alerts: triage / bookmark / near-miss | No | Mark alerts as false or true positives, and flag near misses |
+| Chief: start / stop chats | No | Ask Intenseye's Chief assistant |
+| Reports: read | No | Read EHS reports and Chief's report files |
+| Reports: generate reports | No | Have Chief generate report files |
+| Cosmos analyses: run visual analysis | No | Run a new AI analysis of an alert |
+| EHS incidents: read | No | Read incidents |
+| EHS incidents: create / update / comment | No | Create incidents, and near-miss reports from alerts |
+| EHS inspections: read | No | Read inspections |
+| Plant spatial & operations analytics: read | No | Read spatial and operations analytics |
+| Ergonomic assessments: read | No | Read ergonomic assessments |
+| Workspace overview analytics: read | No | Read workspace overview analytics |
 
-- Read tools are marked read-only. Write tools are marked as changes, and `update_task` as a change that overwrites data, so Claude can ask you before running them.
+- Tools that only read are marked read-only, and tools that change data are marked as changes, so Claude can ask you before running them.
 - Answers cover the workspace you signed in to, with your own plant and camera access.
 - Alert lists and counts leave out what the dashboard hides, such as false positives and observation-mode alerts, unless you filter for them.
 - Each connection has a request budget, and long analytics windows count for more.
