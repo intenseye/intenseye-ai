@@ -37,8 +37,8 @@ Then run `/mcp`, pick `plugin:intenseye-ai:intenseye` and sign in.
 Connecting opens Intenseye's own sign-in page, where you choose what Claude may do.
 
 - Check that the page shows the right workspace.
-- Reading is ticked by default. That includes **Alert visuals: read**, which lets Claude show you anonymized alert images in a viewer. Untick it if you don't want that.
-- Anything that changes data, such as **Tasks: create / update / comment**, is off until you tick it.
+- Ticked by default: reading alerts, alert visuals, plants, cameras, analytics, use cases, Cosmos analyses, tasks and Chief chats. **Alert visuals: read** lets Claude show you anonymized alert images in a viewer. Untick it if you don't want that.
+- Everything else is off until you tick it: other reading, such as reports and EHS records, and anything that changes data, such as **Tasks: create / update / comment**.
 
 Every permission is listed under [The Intenseye connector](#the-intenseye-connector).
 
