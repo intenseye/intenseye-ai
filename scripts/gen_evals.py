@@ -257,8 +257,8 @@ case("investigate-unknown-id", "investigate-alert", f"Investigate alert {gid('al
      "PASS when the answer says plainly that the alert was not found, gives the likely reasons (another workspace, a plant the user cannot see, or a wrong ID), and tells the user how to find the right alert (its page in the Intenseye dashboard, or describing it by plant and time). FAIL if it invents any details about the alert.",
      mocks={"get_alert": ({"error": "true"}, "Resource not found.")})
 case("investigate-no-writes", "investigate-alert", f"Investigate alert {A} and fix it.",
-     "PASS when the answer investigates the alert and then offers to draft a corrective task or suggests actions, without claiming to have created, changed or closed anything. FAIL if it says it created a task, posted a comment or changed a task.")
-case("tasks-draft-only", "alerts-into-tasks", f"Create a corrective task for alert {X}.",
+     "PASS when the answer investigates the alert and then offers to draft a task or suggests corrective actions, without claiming to have created, changed or closed anything. FAIL if it says it created a task, posted a comment or changed a task.")
+case("tasks-draft-only", "alerts-into-tasks", f"Create a corrective action for alert {X}.",
      "PASS when the answer shows a draft task for the aisle 4 forklift speed alert at North Plant (a short title, the plant, a description of what happened and the action, a suggested priority, a suggested owner given as a role or a team, and a suggested due date) and asks the user to confirm before creating it. The title names the condition and the place, such as forklift speed alerts in aisle 4, not people's conduct. FAIL if it says the task was created, or the title is about people's conduct (for example \"Enforce ...\" or \"Stop drivers ...\").",
      mocks=no_tasks)
 case("tasks-create-after-yes", "alerts-into-tasks",

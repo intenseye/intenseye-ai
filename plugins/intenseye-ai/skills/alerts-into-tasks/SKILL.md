@@ -1,6 +1,6 @@
 ---
 name: alerts-into-tasks
-description: Turn Intenseye safety alerts into corrective tasks and follow those tasks up. Drafts a task from an alert and creates it only after the user says yes; comments on, starts, completes or reopens tasks the same way. Use before creating, changing or commenting on any Intenseye task, and when the user says "create a task for this alert", "turn these alerts into tasks", "assign a fix for this", "follow up on open tasks", "what's the latest on this task?", "summarize the comments on …", "post this comment on the task" or "close the task for …".
+description: Turn Intenseye safety alerts into corrective actions and follow them up. Drafts a task from an alert and creates it only after the user says yes; comments on, starts, completes or reopens tasks the same way. Use before creating, changing or commenting on any Intenseye task, and when the user says "create a task for this alert", "turn these alerts into tasks", "assign a fix for this", "follow up on open tasks", "what's the latest on this task?", "summarize the comments on …", "post this comment on the task" or "close the task for …".
 ---
 
 # Alerts into tasks

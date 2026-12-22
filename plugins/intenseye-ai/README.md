@@ -7,7 +7,7 @@ Intenseye safety data and workflows inside Claude, for EHS supervisors and manag
 | **Daily safety briefing** | "Brief me." · "What happened overnight at North Plant?" |
 | **Investigate an alert** | "Look into last night's walk-in alert at the loading dock." · "Is this alert part of a pattern?" |
 | **Weekly site report** | "Prepare the weekly safety report for North Plant." |
-| **Alerts into tasks** | "Create a corrective task for this alert." · "What's left on the barrier task?" |
+| **Alerts into tasks** | "Create a corrective action for this alert." · "What's left on the barrier task?" |
 
 Also ask: "Chart alerts by day for last month at North Plant." Check the numbers against Intenseye before you share them.
 
