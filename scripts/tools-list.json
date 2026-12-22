@@ -3,45 +3,45 @@
     {
       "name": "list_facilities",
       "title": "List plants",
-      "description": "List facilities in the active workspace, cursor-paginated. Filter with structured args (name, on-premise flag, safety-score floor); order with `sort`. Workspace is fixed by the access token. Requires workspace-wide `facilities:read` OR per-facility `facilities/<id>:read`; a token with per-facility scopes lists only the facilities it names.",
+      "description": "List facilities in the active workspace, cursor-paginated. Filter with structured args (name, on-premise flag, safety-score floor); pass `include: [\"shifts\"]` for structured shift windows in plant-local time (personnel omitted); order with `sort`. Workspace is fixed by the access token. Requires workspace-wide `facilities:read` OR per-facility `facilities/<id>:read`; a token with per-facility scopes lists only the facilities it names.",
       "inputSchema": {
         "$schema": "https://json-schema.org/draft/2020-12/schema",
         "type": "object",
         "properties": {
           "name_eq": {
-            "description": "Exact facility name match. Maps to `name=eq:<v>`.",
+            "description": "Exact plant name.",
             "type": "string"
           },
           "name_contains": {
-            "description": "Facility name substring match. Maps to `name=contains:<v>`.",
+            "description": "Plant name substring.",
             "type": "string"
           },
           "name_starts_with": {
-            "description": "Facility name prefix match. Maps to `name=starts_with:<v>`.",
+            "description": "Plant name prefix.",
             "type": "string"
           },
           "on_prem": {
-            "description": "Filter by on-premise flag. Maps to `on_prem=eq:<v>`.",
+            "description": "On-premise flag.",
             "type": "boolean"
           },
           "safety_score_gte": {
-            "description": "Configured safety-score floor at least this value. Maps to `safety_score_threshold=gte:<v>`.",
+            "description": "Minimum configured safety-score floor.",
             "type": "integer",
             "minimum": -9007199254740991,
             "maximum": 9007199254740991
           },
           "safety_score_lte": {
-            "description": "Configured safety-score floor at most this value. Maps to `safety_score_threshold=lte:<v>`.",
+            "description": "Maximum configured safety-score floor.",
             "type": "integer",
             "minimum": -9007199254740991,
             "maximum": 9007199254740991
           },
           "safety_score_exists": {
-            "description": "Whether a safety-score floor is configured. Maps to `safety_score_threshold=exists:<v>`.",
+            "description": "Whether a safety-score floor is configured.",
             "type": "boolean"
           },
           "sort": {
-            "description": "Sort key. `name` ascending, `-name` descending.",
+            "description": "Sort key (`name` or `-name`).",
             "type": "string",
             "enum": [
               "name",
@@ -49,7 +49,7 @@
             ]
           },
           "fields": {
-            "description": "Sparse field selector; `id` is always returned.",
+            "description": "Sparse field selector (`id` always returned).",
             "maxItems": 100,
             "type": "array",
             "items": {
@@ -68,13 +68,24 @@
               ]
             }
           },
+          "include": {
+            "description": "Optional related metadata to include (`[\"shifts\"]` adds structured shift windows in plant-local time, omitting personnel details).",
+            "maxItems": 1,
+            "type": "array",
+            "items": {
+              "type": "string",
+              "enum": [
+                "shifts"
+              ]
+            }
+          },
           "cursor": {
-            "description": "Opaque cursor from the previous response's `next_cursor`.",
+            "description": "Pagination cursor.",
             "type": "string"
           },
           "limit": {
             "default": 25,
-            "description": "Maximum number of items to return. Between 1 and 100; defaults to 25.",
+            "description": "Items per page (1–100, default 25).",
             "type": "integer",
             "minimum": 1,
             "maximum": 100
@@ -83,46 +94,24 @@
         "additionalProperties": false
       },
       "annotations": {
-        "readOnlyHint": true
-      }
-    },
-    {
-      "name": "get_facility",
-      "title": "Get a plant",
-      "description": "Get one facility from the active workspace by its prefixed id (`fac_<base32>`). Facilities in other workspaces or outside your facility scope are reported as not found. Requires workspace-wide `facilities:read` OR per-facility `facilities/<id>:read`.",
-      "inputSchema": {
-        "$schema": "https://json-schema.org/draft/2020-12/schema",
-        "type": "object",
-        "properties": {
-          "facility_id": {
-            "type": "string",
-            "pattern": "^fac_[0-9A-HJ-NP-TV-Za-hj-np-tv-z]{26}$",
-            "description": "Prefixed identifier for a facility (`fac_...`). Crockford-base32 encoding of the underlying UUID."
-          }
-        },
-        "required": [
-          "facility_id"
-        ],
-        "additionalProperties": false
-      },
-      "annotations": {
+        "title": "List plants",
         "readOnlyHint": true
       }
     },
     {
       "name": "list_alerts",
       "title": "List alerts",
-      "description": "List safety alerts in the active workspace, cursor-paginated. Filter with structured args (facility, camera, area, severity, rule name, customer status, scenario type, bookmark, false-positive, observation, near miss, occurred-after/before time window in UTC or in each facility's local time); order with `sort`. False positives are left out as on the dashboard, unless a false-positive filter is set. Per-facility scope is enforced server-side. Workspace is fixed by the access token. Requires `alerts:read`.",
+      "description": "List safety alerts in the active workspace, cursor-paginated. Filter with structured args (facility, camera, area, severity, rule name, customer status, scenario type, bookmark, false-positive, observation, near miss, occurred-after/before time window in UTC or in each facility's local time); order with `sort`. Leaves out what the dashboard hides: false positives and observation-mode alerts (unless you filter by them), alerts without a rule, those a machine signal marked safe and test alerts. Per-facility scope is enforced server-side. Workspace is fixed by the access token. Requires `alerts:read`.",
       "inputSchema": {
         "$schema": "https://json-schema.org/draft/2020-12/schema",
         "type": "object",
         "properties": {
           "facility_id": {
-            "description": "Filter to a single facility by prefixed id (`fac_<base32>`). Maps to `facility_id=eq:<v>`.",
+            "description": "Single plant id (`fac_...`).",
             "type": "string"
           },
           "facility_id_in": {
-            "description": "Filter to several facilities by prefixed id (`fac_<base32>`). Maps to `facility_id=in:<v,...>`.",
+            "description": "Plant ids (`fac_...`).",
             "maxItems": 100,
             "type": "array",
             "items": {
@@ -130,11 +119,11 @@
             }
           },
           "camera_id": {
-            "description": "Filter to a single camera by prefixed id (`cam_<base32>`). Maps to `camera_id=eq:<v>`.",
+            "description": "Single camera id (`cam_...`).",
             "type": "string"
           },
           "camera_id_in": {
-            "description": "Filter to several cameras by prefixed id (`cam_<base32>`). Maps to `camera_id=in:<v,...>`.",
+            "description": "Camera ids (`cam_...`).",
             "maxItems": 100,
             "type": "array",
             "items": {
@@ -142,7 +131,7 @@
             }
           },
           "area_id_in": {
-            "description": "Filter by the ids of rule areas the alert fired in (`areas[].id`). The legacy `fas_<base32>` form from `area_ids` is also accepted; these are not facility sections. Maps to `area_id=in:<v,...>`.",
+            "description": "Rule area ids (`areas[].id`).",
             "maxItems": 100,
             "type": "array",
             "items": {
@@ -150,7 +139,7 @@
             }
           },
           "severity": {
-            "description": "Filter by severity buckets. Maps to `severity=in:<v,...>`.",
+            "description": "Severity buckets.",
             "maxItems": 100,
             "type": "array",
             "items": {
@@ -163,7 +152,7 @@
             }
           },
           "name": {
-            "description": "Filter by alert rule name(s) (e.g. `HELMET`, `SPEED_LIMIT`). Maps to `name=in:<v,...>`.",
+            "description": "Rule template names (e.g. `HELMET`).",
             "maxItems": 100,
             "type": "array",
             "items": {
@@ -171,7 +160,7 @@
             }
           },
           "customer_status": {
-            "description": "Filter by customer-applied status. Maps to `customer_status=in:<v,...>`.",
+            "description": "Customer review statuses.",
             "maxItems": 100,
             "type": "array",
             "items": {
@@ -183,7 +172,7 @@
             }
           },
           "scenario_template_type": {
-            "description": "Filter by scenario class (`COMPLIANCE` = PPE/zoning violations, `PSIF` = serious-injury-or-fatality precursors). Maps to `scenario_template_type=in:<v,...>`.",
+            "description": "Scenario class (`COMPLIANCE` or `PSIF`).",
             "maxItems": 100,
             "type": "array",
             "items": {
@@ -195,51 +184,51 @@
             }
           },
           "bookmark": {
-            "description": "Filter on the bookmark flag. Maps to `bookmark=eq:<v>`.",
+            "description": "Bookmark flag.",
             "type": "boolean"
           },
           "customer_false_positive": {
-            "description": "Filter on the customer's review: `true` = a false positive, `false` = a real alert; alerts the customer hasn't reviewed match neither. Maps to `customer_false_positive=eq:<v>`.",
+            "description": "Customer review flag (`true` = FP, `false` = confirmed).",
             "type": "boolean"
           },
           "customer_false_positive_exists": {
-            "description": "Whether a customer false-positive value is set. Maps to `customer_false_positive=exists:<v>`.",
+            "description": "Whether customer FP review is set.",
             "type": "boolean"
           },
           "observation": {
-            "description": "Filter on observation mode (true = silent observation). Maps to `observation=eq:<v>`.",
+            "description": "Observation-mode flag (hidden unless true).",
             "type": "boolean"
           },
           "near_miss": {
-            "description": "Filter on the near-miss mark someone in the workspace set. Maps to `near_miss=eq:<v>`.",
+            "description": "Near-miss flag.",
             "type": "boolean"
           },
           "occurred_after": {
-            "description": "Lower bound (inclusive) on the alert event time (ISO 8601 with offset, UTC). Combined with `occurred_before` it maps to `occurred_at=between:<after>,<before>`; alone it maps to `occurred_at=gte:<after>`. If no time bound at all is supplied (UTC or local) the server applies a 90-day default window; the maximum range is 365 days.",
+            "description": "UTC start (inclusive; default 90d, max 365d).",
             "type": "string",
             "format": "date-time",
             "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d(?::[0-5]\\d(?:\\.\\d+)?)?(?:Z|([+-](?:[01]\\d|2[0-3]):[0-5]\\d)))$"
           },
           "occurred_before": {
-            "description": "Upper bound (inclusive) on the alert event time (ISO 8601 with offset, UTC). Combined with `occurred_after` it maps to `occurred_at=between:<after>,<before>`; alone it maps to `occurred_at=lte:<before>`.",
+            "description": "UTC end (inclusive).",
             "type": "string",
             "format": "date-time",
             "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d(?::[0-5]\\d(?:\\.\\d+)?)?(?:Z|([+-](?:[01]\\d|2[0-3]):[0-5]\\d)))$"
           },
           "occurred_local_after": {
-            "description": "Lower bound (inclusive) on the facility's local wall-clock time, written as UTC like `occurred_at_local`: `2026-09-01T00:00:00Z` is local midnight in every facility. Use it to read a whole workspace by each facility's own calendar, e.g. September or yesterday as each site lived it. Combined with `occurred_local_before` it maps to `occurred_at_local=between:<after>,<before>`; alone it maps to `occurred_at_local=gte:<after>`. Replaces the 90-day default window; the maximum range is 365 days.",
+            "description": "Plant-local wall-clock start (written with `Z`, inclusive).",
             "type": "string",
             "format": "date-time",
             "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d(?::[0-5]\\d(?:\\.\\d+)?)?(?:Z|([+-](?:[01]\\d|2[0-3]):[0-5]\\d)))$"
           },
           "occurred_local_before": {
-            "description": "Upper bound (inclusive) on the facility's local wall-clock time, written as UTC like `occurred_at_local`. Combined with `occurred_local_after` it maps to `occurred_at_local=between:<after>,<before>`; alone it maps to `occurred_at_local=lte:<before>`.",
+            "description": "Plant-local wall-clock end (written with `Z`, inclusive).",
             "type": "string",
             "format": "date-time",
             "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d(?::[0-5]\\d(?:\\.\\d+)?)?(?:Z|([+-](?:[01]\\d|2[0-3]):[0-5]\\d)))$"
           },
           "sort": {
-            "description": "Sort key. `occurred_at`/`-occurred_at` and `name`/`-name`; `-` prefix is descending. Default: `-occurred_at`. The id is appended as a tie-breaker.",
+            "description": "Sort (`occurred_at`, `name`; `-` = desc, default `-occurred_at`).",
             "type": "string",
             "enum": [
               "occurred_at",
@@ -249,7 +238,7 @@
             ]
           },
           "fields": {
-            "description": "Sparse field selector; `id`, `workspace_id`, `facility_id` are always returned.",
+            "description": "Sparse fields (`id`, `workspace_id`, `facility_id` always returned).",
             "maxItems": 100,
             "type": "array",
             "items": {
@@ -272,6 +261,7 @@
                 "observation",
                 "near_miss",
                 "alert_rule_id",
+                "use_case_master_id",
                 "use_case_template_id",
                 "area_ids",
                 "areas",
@@ -283,12 +273,12 @@
             }
           },
           "cursor": {
-            "description": "Opaque cursor from the previous response's `next_cursor`.",
+            "description": "Pagination cursor.",
             "type": "string"
           },
           "limit": {
             "default": 25,
-            "description": "Maximum number of items to return. Between 1 and 100; defaults to 25.",
+            "description": "Items per page (1–100, default 25).",
             "type": "integer",
             "minimum": 1,
             "maximum": 100
@@ -297,13 +287,14 @@
         "additionalProperties": false
       },
       "annotations": {
+        "title": "List alerts",
         "readOnlyHint": true
       }
     },
     {
       "name": "get_alert",
       "title": "Get an alert",
-      "description": "Get one alert from the active workspace by its prefixed id (`alt_<base32>`). Alert images and video are not returned to API tokens: `media` is null and `media_status` is `unavailable`. Alerts in other workspaces, outside your facility scope, or in test mode are reported as not found. Requires `alerts:read`.",
+      "description": "Get one alert from the active workspace by its prefixed id (`alt_<base32>`). Alert image URLs are omitted from model-visible output (`media` is `null`, `media_status` is `redacted_by_policy`) and rendered inside the attached Alert Viewer UI when the caller has `alertvisuals:read`. Alerts in other workspaces, outside your facility scope, or in test mode are reported as not found. Requires `alerts:read`.",
       "inputSchema": {
         "$schema": "https://json-schema.org/draft/2020-12/schema",
         "type": "object",
@@ -312,6 +303,18 @@
             "type": "string",
             "pattern": "^alt_[0-9A-HJ-NP-TV-Za-hj-np-tv-z]{26}$",
             "description": "Prefixed identifier for an alert (`alt_...`). Crockford-base32 encoding of the underlying UUID."
+          },
+          "include": {
+            "description": "Optional lightweight inline enrichments (`analysis` requires `cosmos_analyses:read`, `history` returns customer-safe redacted audit history). Use `investigate_alert` for full root-cause investigation.",
+            "maxItems": 2,
+            "type": "array",
+            "items": {
+              "type": "string",
+              "enum": [
+                "analysis",
+                "history"
+              ]
+            }
           }
         },
         "required": [
@@ -320,23 +323,24 @@
         "additionalProperties": false
       },
       "annotations": {
+        "title": "Get an alert",
         "readOnlyHint": true
       }
     },
     {
       "name": "count_alerts",
       "title": "Count alerts",
-      "description": "Count safety alerts by facility, use case (alert rule) and/or facility-local day, with the same filters as `list_alerts`. Use it for \"how many\" questions and trends; to see individual alerts, call `list_alerts`. False positives are left out as on the dashboard, unless a false-positive filter is set. Counts include what else the dashboard hides: observation-mode alerts (`observation: false` leaves them out), alerts without a rule and those a machine signal marked safe. Test alerts never count. A `use_case` row is one rule, on one camera in one published version, so rows can share `name` and `custom_name`: add them up for one figure per use case. Its `alert_rule_id` is `list_use_cases`' `id` under another prefix: `art_X` is `uc_X`. Rows come largest first, at most `limit`; when `truncated` is true, `total` still counts every alert: raise `limit` or narrow the filters. `window` gives the bounds counted. Per-facility scope is enforced server-side. Workspace is fixed by the access token. Requires `alerts:read`.",
+      "description": "Count safety alerts by facility, use case (alert rule) and/or facility-local day, with the same filters as `list_alerts`. Use it for \"how many\" questions and trends; to see individual alerts, call `list_alerts`. Leaves out what the dashboard hides: false positives and observation-mode alerts (unless you filter by them), alerts without a rule, those a machine signal marked safe and test alerts. A `use_case` row is one rule, on one camera in one published version: add up rows that share a non-null `use_case_master_id` (`list_use_cases`' `master_id`) for one figure per rule, or those that share `name` and `custom_name` for one figure per use case. Its `alert_rule_id` is `list_use_cases`' `id` under another prefix: `art_X` is `uc_X`. Rows come largest first, at most `limit`; when `truncated` is true, `total` still counts every alert: raise `limit` or narrow the filters. `window` gives the bounds counted. Per-facility scope is enforced server-side. Workspace is fixed by the access token. Requires `alerts:read`.",
       "inputSchema": {
         "$schema": "https://json-schema.org/draft/2020-12/schema",
         "type": "object",
         "properties": {
           "facility_id": {
-            "description": "Filter to a single facility by prefixed id (`fac_<base32>`). Maps to `facility_id=eq:<v>`.",
+            "description": "Single plant id (`fac_...`).",
             "type": "string"
           },
           "facility_id_in": {
-            "description": "Filter to several facilities by prefixed id (`fac_<base32>`). Maps to `facility_id=in:<v,...>`.",
+            "description": "Plant ids (`fac_...`).",
             "maxItems": 100,
             "type": "array",
             "items": {
@@ -344,11 +348,11 @@
             }
           },
           "camera_id": {
-            "description": "Filter to a single camera by prefixed id (`cam_<base32>`). Maps to `camera_id=eq:<v>`.",
+            "description": "Single camera id (`cam_...`).",
             "type": "string"
           },
           "camera_id_in": {
-            "description": "Filter to several cameras by prefixed id (`cam_<base32>`). Maps to `camera_id=in:<v,...>`.",
+            "description": "Camera ids (`cam_...`).",
             "maxItems": 100,
             "type": "array",
             "items": {
@@ -356,7 +360,7 @@
             }
           },
           "area_id_in": {
-            "description": "Filter by the ids of rule areas the alert fired in (`areas[].id`). The legacy `fas_<base32>` form from `area_ids` is also accepted; these are not facility sections. Maps to `area_id=in:<v,...>`.",
+            "description": "Rule area ids (`areas[].id`).",
             "maxItems": 100,
             "type": "array",
             "items": {
@@ -364,7 +368,7 @@
             }
           },
           "severity": {
-            "description": "Filter by severity buckets. Maps to `severity=in:<v,...>`.",
+            "description": "Severity buckets.",
             "maxItems": 100,
             "type": "array",
             "items": {
@@ -377,7 +381,7 @@
             }
           },
           "name": {
-            "description": "Filter by alert rule name(s) (e.g. `HELMET`, `SPEED_LIMIT`). Maps to `name=in:<v,...>`.",
+            "description": "Rule template names (e.g. `HELMET`).",
             "maxItems": 100,
             "type": "array",
             "items": {
@@ -385,7 +389,7 @@
             }
           },
           "customer_status": {
-            "description": "Filter by customer-applied status. Maps to `customer_status=in:<v,...>`.",
+            "description": "Customer review statuses.",
             "maxItems": 100,
             "type": "array",
             "items": {
@@ -397,7 +401,7 @@
             }
           },
           "scenario_template_type": {
-            "description": "Filter by scenario class (`COMPLIANCE` = PPE/zoning violations, `PSIF` = serious-injury-or-fatality precursors). Maps to `scenario_template_type=in:<v,...>`.",
+            "description": "Scenario class (`COMPLIANCE` or `PSIF`).",
             "maxItems": 100,
             "type": "array",
             "items": {
@@ -409,45 +413,45 @@
             }
           },
           "bookmark": {
-            "description": "Filter on the bookmark flag. Maps to `bookmark=eq:<v>`.",
+            "description": "Bookmark flag.",
             "type": "boolean"
           },
           "customer_false_positive": {
-            "description": "Filter on the customer's review: `true` = a false positive, `false` = a real alert; alerts the customer hasn't reviewed match neither. Maps to `customer_false_positive=eq:<v>`.",
+            "description": "Customer review flag (`true` = FP, `false` = confirmed).",
             "type": "boolean"
           },
           "customer_false_positive_exists": {
-            "description": "Whether a customer false-positive value is set. Maps to `customer_false_positive=exists:<v>`.",
+            "description": "Whether customer FP review is set.",
             "type": "boolean"
           },
           "observation": {
-            "description": "Filter on observation mode (true = silent observation). Maps to `observation=eq:<v>`.",
+            "description": "Observation-mode flag (hidden unless true).",
             "type": "boolean"
           },
           "near_miss": {
-            "description": "Filter on the near-miss mark someone in the workspace set. Maps to `near_miss=eq:<v>`.",
+            "description": "Near-miss flag.",
             "type": "boolean"
           },
           "occurred_after": {
-            "description": "Lower bound (inclusive) on the alert event time (ISO 8601 with offset, UTC). Combined with `occurred_before` it maps to `occurred_at=between:<after>,<before>`; alone it maps to `occurred_at=gte:<after>`. If no time bound at all is supplied (UTC or local) the server applies a 90-day default window; the maximum range is 365 days.",
+            "description": "UTC start (inclusive; default 90d, max 365d).",
             "type": "string",
             "format": "date-time",
             "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d(?::[0-5]\\d(?:\\.\\d+)?)?(?:Z|([+-](?:[01]\\d|2[0-3]):[0-5]\\d)))$"
           },
           "occurred_before": {
-            "description": "Upper bound (inclusive) on the alert event time (ISO 8601 with offset, UTC). Combined with `occurred_after` it maps to `occurred_at=between:<after>,<before>`; alone it maps to `occurred_at=lte:<before>`.",
+            "description": "UTC end (inclusive).",
             "type": "string",
             "format": "date-time",
             "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d(?::[0-5]\\d(?:\\.\\d+)?)?(?:Z|([+-](?:[01]\\d|2[0-3]):[0-5]\\d)))$"
           },
           "occurred_local_after": {
-            "description": "Lower bound (inclusive) on the facility's local wall-clock time, written as UTC like `occurred_at_local`: `2026-09-01T00:00:00Z` is local midnight in every facility. Use it to read a whole workspace by each facility's own calendar, e.g. September or yesterday as each site lived it. Combined with `occurred_local_before` it maps to `occurred_at_local=between:<after>,<before>`; alone it maps to `occurred_at_local=gte:<after>`. Replaces the 90-day default window; the maximum range is 365 days.",
+            "description": "Plant-local wall-clock start (written with `Z`, inclusive).",
             "type": "string",
             "format": "date-time",
             "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d(?::[0-5]\\d(?:\\.\\d+)?)?(?:Z|([+-](?:[01]\\d|2[0-3]):[0-5]\\d)))$"
           },
           "occurred_local_before": {
-            "description": "Upper bound (inclusive) on the facility's local wall-clock time, written as UTC like `occurred_at_local`. Combined with `occurred_local_after` it maps to `occurred_at_local=between:<after>,<before>`; alone it maps to `occurred_at_local=lte:<before>`.",
+            "description": "Plant-local wall-clock end (written with `Z`, inclusive).",
             "type": "string",
             "format": "date-time",
             "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d(?::[0-5]\\d(?:\\.\\d+)?)?(?:Z|([+-](?:[01]\\d|2[0-3]):[0-5]\\d)))$"
@@ -465,7 +469,7 @@
               ]
             },
             "uniqueItems": true,
-            "description": "What to count by: 1–3 unique keys from `facility` (one row per facility), `use_case` (one row per alert rule, so per camera and published version, with its `name` and `custom_name`) and `day` (one row per facility-local date). Example: `[\"facility\", \"day\"]`. With a UTC window (`occurred_after`/`occurred_before`, or the default lookback) the first and last days are partial; use `occurred_local_after`/`occurred_local_before` for whole days."
+            "description": "1–3 unique grouping keys (`facility`, `use_case`, `day`). Use `occurred_local_*` for whole facility-local days."
           },
           "limit": {
             "default": 100,
@@ -481,109 +485,91 @@
         "additionalProperties": false
       },
       "annotations": {
+        "title": "Count alerts",
         "readOnlyHint": true
       }
     },
     {
-      "name": "list_cameras",
-      "title": "List cameras",
-      "description": "List cameras in the active workspace, cursor-paginated. Filter with structured args (facility, name, lifecycle status); order with `sort`. Only cameras in facilities you can access are returned. Workspace is fixed by the access token. Requires `cameras:read`.",
+      "name": "get_safety_overview",
+      "title": "Get plant safety overview",
+      "description": "Consolidated leading-indicator tool replacing the eight legacy safety-score and PSIF tools. Choose `view`: `summary` (7d safety score), `score_series` (score trend), `top_hazards` (ranked scenarios), `use_cases` (per-scenario scores), `facilities` (per-plant scores), `psif_metrics` (PSIF benchmark & volume), `psif_series` (PSIF trend), or `psif_density` (7d PSIF density). Fixed 7-day views (`summary`, `psif_density`) forbid `start`; all other views require `start` and `end`. The maximum range between `start` and `end` is 366 days. Requires `leading_indicators:read`.",
       "inputSchema": {
         "$schema": "https://json-schema.org/draft/2020-12/schema",
         "type": "object",
         "properties": {
-          "facility_id": {
-            "description": "Filter to a single facility by prefixed id (`fac_<base32>`). Maps to `facility_id=eq:<v>`.",
-            "type": "string"
+          "view": {
+            "type": "string",
+            "enum": [
+              "summary",
+              "score_series",
+              "top_hazards",
+              "use_cases",
+              "facilities",
+              "psif_metrics",
+              "psif_series",
+              "psif_density"
+            ],
+            "description": "Overview view: fixed trailing-7d (`summary`, `psif_density` — omit `start`) or custom-range (`score_series`, `top_hazards`, `use_cases`, `facilities`, `psif_metrics`, `psif_series` — `start` required)."
           },
-          "facility_id_in": {
-            "description": "Filter to several facilities by prefixed id (`fac_<base32>`). Maps to `facility_id=in:<v,...>`.",
+          "start": {
+            "description": "Window start (inclusive, plant-local wall-clock). Required for custom-range views; forbidden for fixed 7-day views (`summary`, `psif_density`).",
+            "type": "string",
+            "format": "date-time",
+            "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d(?::[0-5]\\d(?:\\.\\d+)?)?(?:Z|([+-](?:[01]\\d|2[0-3]):[0-5]\\d)))$"
+          },
+          "end": {
+            "type": "string",
+            "format": "date-time",
+            "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d(?::[0-5]\\d(?:\\.\\d+)?)?(?:Z|([+-](?:[01]\\d|2[0-3]):[0-5]\\d)))$",
+            "description": "Window end (exclusive, plant-local wall-clock)."
+          },
+          "facility_ids": {
+            "description": "Optional plant ids (`fac_...`). Omit for all accessible plants.",
             "maxItems": 100,
             "type": "array",
             "items": {
               "type": "string"
             }
           },
-          "name_eq": {
-            "description": "Exact camera name match. Maps to `name=eq:<v>`.",
-            "type": "string"
-          },
-          "name_contains": {
-            "description": "Camera name substring match. Maps to `name=contains:<v>`.",
-            "type": "string"
-          },
-          "name_starts_with": {
-            "description": "Camera name prefix match. Maps to `name=starts_with:<v>`.",
-            "type": "string"
-          },
-          "status": {
-            "description": "Filter by lifecycle status. Maps to `status=in:<v,...>`. `INPROGRESS` is operating; `IDLE`/`FINISHED`/`DISCONNECTED` indicate non-running states.",
+          "use_case_ids": {
+            "description": "Optional scenario ids (only valid for `view: \"use_cases\"`).",
             "maxItems": 100,
             "type": "array",
             "items": {
-              "type": "string",
-              "enum": [
-                "DISCONNECTED",
-                "END_REQUESTED",
-                "FINISHED",
-                "IDLE",
-                "INPROGRESS",
-                "STARTED",
-                "UNKNOWN"
-              ]
+              "type": "string"
             }
           },
-          "sort": {
-            "description": "Sort key. `created_at`/`-created_at`, `name`/`-name`, `status`/`-status`; `-` prefix is descending. Default: `created_at`. The id is appended as a tie-breaker.",
+          "group_by": {
+            "description": "Bucket granularity (only valid for `score_series` and `psif_series`, default `week`).",
             "type": "string",
             "enum": [
-              "created_at",
-              "-created_at",
-              "name",
-              "-name",
-              "status",
-              "-status"
+              "day",
+              "week",
+              "month"
             ]
           },
-          "fields": {
-            "description": "Sparse field selector; `id` is always returned.",
-            "maxItems": 100,
-            "type": "array",
-            "items": {
-              "type": "string",
-              "enum": [
-                "facility_id",
-                "name",
-                "status",
-                "status_detail",
-                "image_dimensions",
-                "image_link",
-                "is_placeholder"
-              ]
-            }
-          },
-          "cursor": {
-            "description": "Opaque cursor from the previous response's `next_cursor`.",
-            "type": "string"
-          },
           "limit": {
-            "default": 25,
-            "description": "Maximum number of items to return. Between 1 and 100; defaults to 25.",
+            "description": "Top-N cap (only valid for `view: \"top_hazards\"`).",
             "type": "integer",
             "minimum": 1,
             "maximum": 100
           }
         },
+        "required": [
+          "view",
+          "end"
+        ],
         "additionalProperties": false
       },
       "annotations": {
+        "title": "Get plant safety overview",
         "readOnlyHint": true
       }
     },
     {
       "name": "get_camera",
       "title": "Get a camera",
-      "description": "Get one camera from the active workspace by its prefixed id (`cam_<base32>`), with a freshly-presigned `image_link`. Cameras in other workspaces or outside your facility scope are reported as not found. Requires `cameras:read`.",
+      "description": "Get one camera from the active workspace by its prefixed id (`cam_<base32>`). Presigned media URLs are omitted from model-visible output; returns visual availability metadata and an authenticated Intenseye dashboard deep link. Cameras in other workspaces or outside your facility scope are reported as not found. Requires `cameras:read`.",
       "inputSchema": {
         "$schema": "https://json-schema.org/draft/2020-12/schema",
         "type": "object",
@@ -600,23 +586,24 @@
         "additionalProperties": false
       },
       "annotations": {
+        "title": "Get a camera",
         "readOnlyHint": true
       }
     },
     {
       "name": "list_tasks",
       "title": "List tasks",
-      "description": "List remediation tasks in the active workspace, cursor-paginated. Filter with structured args (facility, status, priority, assignee, alert type, due/created time windows, archived flag, linked-source type/id); order with `sort`. Archived tasks are hidden unless `is_archived` is true. Per-facility scope is enforced server-side. Workspace is fixed by the access token. Requires `tasks:read`.",
+      "description": "List remediation tasks in the active workspace, cursor-paginated. Filter with structured args (facility, status, priority, assignee, alert type, due/created time windows, archived flag, linked-source type/id, or partner `connector` + `external_id`); order with `sort`. Archived tasks are hidden unless `is_archived` is true. Per-facility scope is enforced server-side. Workspace is fixed by the access token. Requires `tasks:read`.",
       "inputSchema": {
         "$schema": "https://json-schema.org/draft/2020-12/schema",
         "type": "object",
         "properties": {
           "facility_id": {
-            "description": "Filter to a single facility by prefixed id (`fac_<base32>`). Maps to `facility_id=eq:<v>`.",
+            "description": "Single plant id (`fac_...`).",
             "type": "string"
           },
           "facility_id_in": {
-            "description": "Filter to several facilities by prefixed id (`fac_<base32>`). Maps to `facility_id=in:<v,...>`.",
+            "description": "Plant ids (`fac_...`).",
             "maxItems": 100,
             "type": "array",
             "items": {
@@ -624,7 +611,7 @@
             }
           },
           "status": {
-            "description": "Filter by lifecycle status. Maps to `status=in:<v,...>`.",
+            "description": "Task statuses.",
             "maxItems": 100,
             "type": "array",
             "items": {
@@ -637,7 +624,7 @@
             }
           },
           "priority": {
-            "description": "Filter by one priority bucket. Maps to `priority=in:<v>`.",
+            "description": "Single priority filter.",
             "maxItems": 1,
             "type": "array",
             "items": {
@@ -651,11 +638,11 @@
             }
           },
           "assignee_id": {
-            "description": "Filter to a single assignee by prefixed user id (`usr_<base32>`). Maps to `assignee_id=eq:<v>`.",
+            "description": "Single assignee user id (`usr_...`).",
             "type": "string"
           },
           "assignee_id_in": {
-            "description": "Filter to several assignees by prefixed user id (`usr_<base32>`). Maps to `assignee_id=in:<v,...>`.",
+            "description": "Assignee user ids (`usr_...`).",
             "maxItems": 100,
             "type": "array",
             "items": {
@@ -663,11 +650,11 @@
             }
           },
           "assignee_team_id": {
-            "description": "Filter to tasks assigned to a single team by prefixed team id (`tem_<base32>`). OR-combined with the assignee filters. Maps to `assignee_team_id=eq:<v>`.",
+            "description": "Single assignee team id (`tem_...`).",
             "type": "string"
           },
           "assignee_team_id_in": {
-            "description": "Filter to tasks assigned to several teams by prefixed team id (`tem_<base32>`). OR-combined with the assignee filters. Maps to `assignee_team_id=in:<v,...>`.",
+            "description": "Assignee team ids (`tem_...`).",
             "maxItems": 100,
             "type": "array",
             "items": {
@@ -675,11 +662,11 @@
             }
           },
           "alert_type": {
-            "description": "Filter by a single free-form classification (e.g. `PSIF`). Maps to `alert_type=eq:<v>`.",
+            "description": "Single alert-type tag.",
             "type": "string"
           },
           "alert_type_in": {
-            "description": "Filter by several free-form classifications. Maps to `alert_type=in:<v,...>`.",
+            "description": "Alert-type tags.",
             "maxItems": 100,
             "type": "array",
             "items": {
@@ -687,35 +674,35 @@
             }
           },
           "due_after": {
-            "description": "Lower bound (inclusive) on the due date (ISO 8601 with offset). Combined with `due_before` it maps to `due_date=between:<after>,<before>`; alone it maps to `due_date=gte:<after>`.",
+            "description": "Due-date start (ISO-8601).",
             "type": "string",
             "format": "date-time",
             "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d(?::[0-5]\\d(?:\\.\\d+)?)?(?:Z|([+-](?:[01]\\d|2[0-3]):[0-5]\\d)))$"
           },
           "due_before": {
-            "description": "Upper bound (inclusive) on the due date (ISO 8601 with offset). Combined with `due_after` it maps to `due_date=between:<after>,<before>`; alone it maps to `due_date=lte:<before>`.",
+            "description": "Due-date end (ISO-8601).",
             "type": "string",
             "format": "date-time",
             "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d(?::[0-5]\\d(?:\\.\\d+)?)?(?:Z|([+-](?:[01]\\d|2[0-3]):[0-5]\\d)))$"
           },
           "created_after": {
-            "description": "Lower bound (inclusive) on the creation timestamp (ISO 8601 with offset). Combined with `created_before` it maps to `created_at=between:<after>,<before>`; alone it maps to `created_at=gte:<after>`.",
+            "description": "Created start (ISO-8601).",
             "type": "string",
             "format": "date-time",
             "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d(?::[0-5]\\d(?:\\.\\d+)?)?(?:Z|([+-](?:[01]\\d|2[0-3]):[0-5]\\d)))$"
           },
           "created_before": {
-            "description": "Upper bound (inclusive) on the creation timestamp (ISO 8601 with offset). Combined with `created_after` it maps to `created_at=between:<after>,<before>`; alone it maps to `created_at=lte:<before>`.",
+            "description": "Created end (ISO-8601).",
             "type": "string",
             "format": "date-time",
             "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d(?::[0-5]\\d(?:\\.\\d+)?)?(?:Z|([+-](?:[01]\\d|2[0-3]):[0-5]\\d)))$"
           },
           "is_archived": {
-            "description": "Include archived tasks. Default: archived tasks are hidden. Maps to `is_archived=eq:<v>`.",
+            "description": "Include archived tasks (default false).",
             "type": "boolean"
           },
           "linked_to_type": {
-            "description": "Filter to the tasks created from a source of this kind: the kind of the task's origin. A task only linked to such a source later does not match. Maps to `linked_to_type=eq:<v>`. Pair with `linked_to_id` for a typed lookup.",
+            "description": "Task origin kind (`alert`, `incident`, `inspection`, `audit`).",
             "type": "string",
             "enum": [
               "alert",
@@ -725,11 +712,32 @@
             ]
           },
           "linked_to_id": {
-            "description": "Filter to the tasks created from this source: the task's origin, such as the alert it was raised from (prefixed `alt_`/`inc_`/`ins_`/`aud_`). A task only linked to the source later does not match. Maps to `linked_to_id=eq:<v>`.",
+            "description": "Task origin prefixed id (`alt_`/`inc_`/`ins_`/`aud_`).",
             "type": "string"
           },
+          "connector": {
+            "type": "string",
+            "enum": [
+              "intelex",
+              "enablon",
+              "cority",
+              "sphera",
+              "ehs-insight",
+              "benchmark-gensuite",
+              "velocity-ehs",
+              "safety-culture",
+              "custom"
+            ],
+            "description": "EHS-partner platform a task can be mirrored from. `custom` is the escape hatch for bespoke or in-house tools."
+          },
+          "external_id": {
+            "description": "Partner-system external id (requires `connector`).",
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 255
+          },
           "sort": {
-            "description": "Sort key. `created_at`/`-created_at`, `priority`/`-priority`, `status`/`-status`; `-` prefix is descending. Default: `-created_at`. The id is appended as a tie-breaker.",
+            "description": "Sort (`created_at`, `priority`, `status`; `-` = desc).",
             "type": "string",
             "enum": [
               "created_at",
@@ -741,7 +749,7 @@
             ]
           },
           "fields": {
-            "description": "Sparse field selector; `id` and `facility_id` are always returned.",
+            "description": "Sparse fields (`id`, `facility_id` always returned).",
             "maxItems": 100,
             "type": "array",
             "items": {
@@ -775,12 +783,12 @@
             }
           },
           "cursor": {
-            "description": "Opaque cursor from the previous response's `next_cursor`.",
+            "description": "Pagination cursor.",
             "type": "string"
           },
           "limit": {
             "default": 25,
-            "description": "Maximum number of items to return. Between 1 and 100; defaults to 25.",
+            "description": "Items per page (1–100).",
             "type": "integer",
             "minimum": 1,
             "maximum": 100
@@ -789,13 +797,14 @@
         "additionalProperties": false
       },
       "annotations": {
+        "title": "List tasks",
         "readOnlyHint": true
       }
     },
     {
       "name": "get_task",
       "title": "Get a task",
-      "description": "Get one task from the active workspace by its prefixed id (`tsk_<base32>`). Tasks in other workspaces or in a facility outside your scope are reported as not found. Requires `tasks:read`.",
+      "description": "Get one task from the active workspace by exactly one of `task_id` (`tsk_<base32>`) or `(connector, external_id)`. Pass `include: [\"comments\"]` to return comments in the same call. Tasks in other workspaces or outside your facility scope are reported as not found. Requires `tasks:read`.",
       "inputSchema": {
         "$schema": "https://json-schema.org/draft/2020-12/schema",
         "type": "object",
@@ -804,88 +813,13 @@
             "type": "string",
             "pattern": "^tsk_[0-9A-HJ-NP-TV-Za-hj-np-tv-z]{26}$",
             "description": "Prefixed identifier for a task (`tsk_...`). Crockford-base32 encoding of the underlying UUID."
-          }
-        },
-        "required": [
-          "task_id"
-        ],
-        "additionalProperties": false
-      },
-      "annotations": {
-        "readOnlyHint": true
-      }
-    },
-    {
-      "name": "list_task_comments",
-      "title": "List task comments",
-      "description": "List all comments on a task by its prefixed id (`tsk_<base32>`). Comments are flattened from Draft.js JSON to plain text. Tasks in other workspaces or outside your scope are reported as not found. Requires `tasks:read`.",
-      "inputSchema": {
-        "$schema": "https://json-schema.org/draft/2020-12/schema",
-        "type": "object",
-        "properties": {
-          "task_id": {
-            "type": "string",
-            "pattern": "^tsk_[0-9A-HJ-NP-TV-Za-hj-np-tv-z]{26}$",
-            "description": "Prefixed identifier for a task (`tsk_...`). Crockford-base32 encoding of the underlying UUID."
-          }
-        },
-        "required": [
-          "task_id"
-        ],
-        "additionalProperties": false
-      },
-      "annotations": {
-        "readOnlyHint": true
-      }
-    },
-    {
-      "name": "get_task_by_external_id",
-      "title": "Get a task by partner id",
-      "description": "Resolve the Intenseye mirror task for an EHS-partner item, keyed by `(connector, external_id)`. Use this to map a partner-side id to an Intenseye task id before calling `get_task` or `update_task`. Reported as not found when no task is linked to that pair in your workspace. Requires `tasks:read`.",
-      "inputSchema": {
-        "$schema": "https://json-schema.org/draft/2020-12/schema",
-        "type": "object",
-        "properties": {
-          "connector": {
-            "type": "string",
-            "enum": [
-              "intelex",
-              "enablon",
-              "cority",
-              "sphera",
-              "ehs-insight",
-              "benchmark-gensuite",
-              "velocity-ehs",
-              "safety-culture",
-              "custom"
-            ],
-            "description": "EHS-partner platform a task can be mirrored from. `custom` is the escape hatch for bespoke or in-house tools."
           },
           "external_id": {
+            "description": "Partner-system identifier (requires `connector`; mutually exclusive with `task_id`).",
             "type": "string",
             "minLength": 1,
-            "maxLength": 255,
-            "description": "The item's identifier in the partner system."
-          }
-        },
-        "required": [
-          "connector",
-          "external_id"
-        ],
-        "additionalProperties": false
-      },
-      "annotations": {
-        "readOnlyHint": true
-      }
-    },
-    {
-      "name": "list_task_changes",
-      "title": "List task changes",
-      "description": "Poll Intenseye-side changes (status, due date, assignee, comments, …) to tasks mirrored from a `connector`, cursor-paginated. EHS partners poll this to reconcile Intenseye-side edits back into their own system. Pass the previous response's `next_cursor` to fetch only newer events; omit it (optionally with `since`) on the first poll. The feed is connector-wide within the workspace. Requires `tasks:read`.",
-      "inputSchema": {
-        "$schema": "https://json-schema.org/draft/2020-12/schema",
-        "type": "object",
-        "properties": {
+            "maxLength": 255
+          },
           "connector": {
             "type": "string",
             "enum": [
@@ -901,37 +835,29 @@
             ],
             "description": "EHS-partner platform a task can be mirrored from. `custom` is the escape hatch for bespoke or in-house tools."
           },
-          "since": {
-            "description": "Return events at or after this time (ISO 8601 with offset). Used only on the first poll; ignored when `cursor` is set.",
-            "type": "string",
-            "format": "date-time",
-            "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d(?::[0-5]\\d(?:\\.\\d+)?)?(?:Z|([+-](?:[01]\\d|2[0-3]):[0-5]\\d)))$"
-          },
-          "cursor": {
-            "description": "Opaque cursor from a previous response's `next_cursor`. Store verbatim — do not parse. A malformed cursor restarts the feed from the beginning.",
-            "type": "string"
-          },
-          "limit": {
-            "default": 25,
-            "description": "Maximum number of events to return. Between 1 and 100; defaults to 25.",
-            "type": "integer",
-            "minimum": 1,
-            "maximum": 100
+          "include": {
+            "description": "Optional related records to include (e.g. `[\"comments\"]`).",
+            "maxItems": 1,
+            "type": "array",
+            "items": {
+              "type": "string",
+              "enum": [
+                "comments"
+              ]
+            }
           }
         },
-        "required": [
-          "connector"
-        ],
         "additionalProperties": false
       },
       "annotations": {
+        "title": "Get a task",
         "readOnlyHint": true
       }
     },
     {
       "name": "create_task",
       "title": "Create a task",
-      "description": "Create a remediation task scoped to a facility in the active workspace. Pass `origin` to link the new task to a source alert / incident / inspection / audit. Pass an optional `idempotency_key` to retry: the same key + same arguments replays the original result, when one was saved, instead of creating a duplicate; the same key + different arguments is rejected as a conflict. A result is saved for 24 hours, for at most 2,000 new keys per workspace per UTC day (shared with the REST Idempotency-Key cache), and not while the store is unavailable; without a saved result, a retry runs again. Workspace is fixed by the access token; the target facility must be within your scope. Requires `tasks:write`.",
+      "description": "Create a remediation task scoped to a facility in the active workspace. Pass `origin` to link the new task to a source alert / incident / inspection / audit. Pass an optional `idempotency_key` to retry safely. Returns `change_cursor` when available (`null` otherwise). Workspace is fixed by the access token; the target facility must be within your scope. Requires `tasks:write`.",
       "inputSchema": {
         "$schema": "https://json-schema.org/draft/2020-12/schema",
         "type": "object",
@@ -953,10 +879,12 @@
             "description": "Target facility. The caller must have write access to it."
           },
           "facility_section_id": {
+            "description": "Facility section (`fas_...`) inside the target facility that the task belongs to.",
             "type": "string",
             "pattern": "^fas_[0-9A-HJ-NP-TV-Za-hj-np-tv-z]{26}$"
           },
           "camera_ids": {
+            "description": "Cameras (`cam_...`) the task concerns, in the target facility. List them with GET /v3/cameras.",
             "maxItems": 100,
             "type": "array",
             "items": {
@@ -985,10 +913,12 @@
             ]
           },
           "alert_type": {
+            "description": "Free-form classification, usually the source rule's type (e.g. `PSIF`, `COMPLIANCE`).",
             "type": "string",
             "maxLength": 200
           },
           "due_date": {
+            "description": "Target due date (ISO 8601 with offset).",
             "type": "string",
             "format": "date-time",
             "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d(?::[0-5]\\d(?:\\.\\d+)?)?(?:Z|([+-](?:[01]\\d|2[0-3]):[0-5]\\d)))$"
@@ -1018,6 +948,7 @@
             "description": "Optional source link supplied at create time, returned as a `links` entry on the task."
           },
           "idempotency_key": {
+            "description": "Optional caller-supplied deduplication key (1–255 chars, [A-Za-z0-9._~+/=-]). Reusing a key with identical arguments replays the saved result within 24 hours.",
             "type": "string",
             "pattern": "^[A-Za-z0-9._~+/=-]{1,255}$"
           }
@@ -1029,27 +960,32 @@
         "additionalProperties": false
       },
       "annotations": {
+        "title": "Create a task",
+        "readOnlyHint": false,
         "destructiveHint": false
       }
     },
     {
       "name": "update_task",
       "title": "Update a task",
-      "description": "Partial-update a task by its prefixed id (`tsk_<base32>`). Accepts `name`, `description`, `priority`, `due_date`, `assignee_id`, `assignee_team_id` (mutually exclusive with `assignee_id`), `solution`, `solution_type`, `camera_ids`, `facility_section_id`. Status changes go through the action tools, not here. On tasks mirrored from an EHS partner, only `description`, `priority` and `due_date` can be changed. Tasks in other workspaces or outside your scope are reported as not found. Requires `tasks:write`.",
+      "description": "Partial-update a task by its prefixed id (`tsk_<base32>`). Accepts `name`, `description`, `priority`, `due_date`, `assignee_id`, `assignee_team_id` (mutually exclusive with `assignee_id`), `solution`, `solution_type`, `camera_ids`, `facility_section_id`. Status changes go through `transition_task`. Returns `change_cursor` when available (`null` otherwise). On tasks mirrored from an EHS partner, only `description`, `priority` and `due_date` can be changed. Requires `tasks:write`.",
       "inputSchema": {
         "$schema": "https://json-schema.org/draft/2020-12/schema",
         "type": "object",
         "properties": {
           "name": {
+            "description": "New task title. Not editable on EHS-partner-linked tasks.",
             "type": "string",
             "minLength": 1,
             "maxLength": 500
           },
           "description": {
+            "description": "New task body.",
             "type": "string",
             "maxLength": 10000
           },
           "priority": {
+            "description": "New priority bucket.",
             "type": "string",
             "enum": [
               "LOW",
@@ -1096,10 +1032,12 @@
             ]
           },
           "solution": {
+            "description": "Planned or applied resolution text. Not editable on EHS-partner-linked tasks.",
             "type": "string",
             "maxLength": 10000
           },
           "solution_type": {
+            "description": "`PREDEFINED` for picks from the action catalog; `CUSTOM` for free text. Not editable on EHS-partner-linked tasks.",
             "type": "string",
             "enum": [
               "PREDEFINED",
@@ -1107,6 +1045,7 @@
             ]
           },
           "camera_ids": {
+            "description": "Replaces the task's cameras (`cam_...`). List them with GET /v3/cameras. Not editable on EHS-partner-linked tasks.",
             "maxItems": 100,
             "type": "array",
             "items": {
@@ -1115,6 +1054,7 @@
             }
           },
           "facility_section_id": {
+            "description": "Facility section (`fas_...`) the task belongs to, or null to clear it. Not editable on EHS-partner-linked tasks.",
             "anyOf": [
               {
                 "type": "string",
@@ -1137,6 +1077,45 @@
         "additionalProperties": false
       },
       "annotations": {
+        "title": "Update a task",
+        "readOnlyHint": false,
+        "destructiveHint": true,
+        "idempotentHint": true
+      }
+    },
+    {
+      "name": "transition_task",
+      "title": "Transition a task status",
+      "description": "Transition a task's status (`start` → INPROGRESS, `verify` → VERIFICATION, `complete` → COMPLETED, `reopen` → TODO) by its prefixed id (`tsk_<base32>`). Idempotent on the target state and returns `change_cursor` when available (`null` otherwise). Archived tasks are rejected. Requires `tasks:write`.",
+      "inputSchema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "type": "object",
+        "properties": {
+          "task_id": {
+            "type": "string",
+            "pattern": "^tsk_[0-9A-HJ-NP-TV-Za-hj-np-tv-z]{26}$",
+            "description": "Prefixed identifier for a task (`tsk_...`). Crockford-base32 encoding of the underlying UUID."
+          },
+          "action": {
+            "type": "string",
+            "enum": [
+              "start",
+              "complete",
+              "reopen",
+              "verify"
+            ],
+            "description": "Target transition: `start` (INPROGRESS), `verify` (VERIFICATION), `complete` (COMPLETED), or `reopen` (TODO)."
+          }
+        },
+        "required": [
+          "task_id",
+          "action"
+        ],
+        "additionalProperties": false
+      },
+      "annotations": {
+        "title": "Transition a task status",
+        "readOnlyHint": false,
         "destructiveHint": true,
         "idempotentHint": true
       }
@@ -1161,6 +1140,7 @@
             "description": "Prefixed identifier for a task (`tsk_...`). Crockford-base32 encoding of the underlying UUID."
           },
           "idempotency_key": {
+            "description": "Optional caller-supplied deduplication key (1–255 chars, [A-Za-z0-9._~+/=-]). Reusing a key with identical arguments replays the saved result within 24 hours.",
             "type": "string",
             "pattern": "^[A-Za-z0-9._~+/=-]{1,255}$"
           }
@@ -1172,711 +1152,9 @@
         "additionalProperties": false
       },
       "annotations": {
+        "title": "Add a task comment",
+        "readOnlyHint": false,
         "destructiveHint": false
-      }
-    },
-    {
-      "name": "start_task",
-      "title": "Start a task",
-      "description": "Transition a task to `INPROGRESS` (and set `started_at`) by its prefixed id (`tsk_<base32>`). Idempotent on the target state — repeating on an INPROGRESS task is a no-op that returns the task unchanged. Archived tasks are rejected. Tasks in other workspaces or outside your scope are reported as not found. Requires `tasks:write`.",
-      "inputSchema": {
-        "$schema": "https://json-schema.org/draft/2020-12/schema",
-        "type": "object",
-        "properties": {
-          "task_id": {
-            "type": "string",
-            "pattern": "^tsk_[0-9A-HJ-NP-TV-Za-hj-np-tv-z]{26}$",
-            "description": "Prefixed identifier for a task (`tsk_...`). Crockford-base32 encoding of the underlying UUID."
-          }
-        },
-        "required": [
-          "task_id"
-        ],
-        "additionalProperties": false
-      },
-      "annotations": {
-        "destructiveHint": false,
-        "idempotentHint": true
-      }
-    },
-    {
-      "name": "complete_task",
-      "title": "Complete a task",
-      "description": "Transition a task to `COMPLETED` (and set `completed_at`) by its prefixed id (`tsk_<base32>`). Idempotent on the target state — repeating on a COMPLETED task is a no-op that returns the task unchanged. Archived tasks are rejected. Tasks in other workspaces or outside your scope are reported as not found. Requires `tasks:write`.",
-      "inputSchema": {
-        "$schema": "https://json-schema.org/draft/2020-12/schema",
-        "type": "object",
-        "properties": {
-          "task_id": {
-            "type": "string",
-            "pattern": "^tsk_[0-9A-HJ-NP-TV-Za-hj-np-tv-z]{26}$",
-            "description": "Prefixed identifier for a task (`tsk_...`). Crockford-base32 encoding of the underlying UUID."
-          }
-        },
-        "required": [
-          "task_id"
-        ],
-        "additionalProperties": false
-      },
-      "annotations": {
-        "destructiveHint": false,
-        "idempotentHint": true
-      }
-    },
-    {
-      "name": "reopen_task",
-      "title": "Reopen a task",
-      "description": "Transition a task back to `TODO` by its prefixed id (`tsk_<base32>`). Idempotent on the target state — repeating on a TODO task is a no-op that returns the task unchanged. Archived tasks are rejected. Tasks in other workspaces or outside your scope are reported as not found. Requires `tasks:write`.",
-      "inputSchema": {
-        "$schema": "https://json-schema.org/draft/2020-12/schema",
-        "type": "object",
-        "properties": {
-          "task_id": {
-            "type": "string",
-            "pattern": "^tsk_[0-9A-HJ-NP-TV-Za-hj-np-tv-z]{26}$",
-            "description": "Prefixed identifier for a task (`tsk_...`). Crockford-base32 encoding of the underlying UUID."
-          }
-        },
-        "required": [
-          "task_id"
-        ],
-        "additionalProperties": false
-      },
-      "annotations": {
-        "destructiveHint": false,
-        "idempotentHint": true
-      }
-    },
-    {
-      "name": "verify_task",
-      "title": "Send a task to verification",
-      "description": "Transition a task to `VERIFICATION` (the review stage between INPROGRESS and COMPLETED) by its prefixed id (`tsk_<base32>`). Idempotent on the target state — repeating on a task already in VERIFICATION is a no-op that returns the task unchanged. Archived tasks are rejected. Tasks in other workspaces or outside your scope are reported as not found. Requires `tasks:write`.",
-      "inputSchema": {
-        "$schema": "https://json-schema.org/draft/2020-12/schema",
-        "type": "object",
-        "properties": {
-          "task_id": {
-            "type": "string",
-            "pattern": "^tsk_[0-9A-HJ-NP-TV-Za-hj-np-tv-z]{26}$",
-            "description": "Prefixed identifier for a task (`tsk_...`). Crockford-base32 encoding of the underlying UUID."
-          }
-        },
-        "required": [
-          "task_id"
-        ],
-        "additionalProperties": false
-      },
-      "annotations": {
-        "destructiveHint": false,
-        "idempotentHint": true
-      }
-    },
-    {
-      "name": "list_use_cases",
-      "title": "List use cases",
-      "description": "List configured use cases (alert rules) in the active workspace, cursor-paginated. Filter by facility or camera; order with `sort`. Each row exposes both `id` (per-version; matches `use_case_id` in `list_cosmos_analyses`) and `master_id` (stable across publishes — use this for navigation). Workspace is fixed by the access token. Requires `use_cases:read`.",
-      "inputSchema": {
-        "$schema": "https://json-schema.org/draft/2020-12/schema",
-        "type": "object",
-        "properties": {
-          "facility_id": {
-            "description": "Filter to a single facility by prefixed id (`fac_<base32>`). Maps to `facility_id=eq:<v>`.",
-            "type": "string"
-          },
-          "facility_id_in": {
-            "description": "Filter to several facilities by prefixed id (`fac_<base32>`). Maps to `facility_id=in:<v,...>`.",
-            "maxItems": 100,
-            "type": "array",
-            "items": {
-              "type": "string"
-            }
-          },
-          "camera_id": {
-            "description": "Filter to a single camera by prefixed id (`cam_<base32>`). Maps to `camera_id=eq:<v>`.",
-            "type": "string"
-          },
-          "camera_id_in": {
-            "description": "Filter to several cameras by prefixed id (`cam_<base32>`). Maps to `camera_id=in:<v,...>`.",
-            "maxItems": 100,
-            "type": "array",
-            "items": {
-              "type": "string"
-            }
-          },
-          "sort": {
-            "description": "Sort key. `created_at`/`-created_at`; `-` prefix is descending. Default: `-created_at`. The id is appended as a tie-breaker.",
-            "type": "string",
-            "enum": [
-              "created_at",
-              "-created_at"
-            ]
-          },
-          "cursor": {
-            "description": "Opaque cursor from the previous response's `next_cursor`.",
-            "type": "string"
-          },
-          "limit": {
-            "default": 25,
-            "description": "Maximum number of items to return. Between 1 and 100; defaults to 25.",
-            "type": "integer",
-            "minimum": 1,
-            "maximum": 100
-          }
-        },
-        "additionalProperties": false
-      },
-      "annotations": {
-        "readOnlyHint": true
-      }
-    },
-    {
-      "name": "list_cosmos_analyses",
-      "title": "List NVIDIA Cosmos analyses",
-      "description": "List NVIDIA Cosmos analyses (model-generated readings of an alert's image or video: scene summary, hazards with risk scores, PSIF prediction, ergonomics findings) in the active workspace, cursor-paginated, each with its denormalized alert snapshot (facility / camera / use-case / severity). Filter with structured args (facility, camera, use-case id/name, category, template type, severity, analysis status, source alert, alert-created and analyzed time windows); order with `sort`. Per-facility scope is enforced server-side. Workspace is fixed by the access token. Requires `cosmos_analyses:read`.",
-      "inputSchema": {
-        "$schema": "https://json-schema.org/draft/2020-12/schema",
-        "type": "object",
-        "properties": {
-          "facility_id": {
-            "description": "Filter to a single facility by prefixed id (`fac_<base32>`). Maps to `facility_id=eq:<v>`.",
-            "type": "string"
-          },
-          "facility_id_in": {
-            "description": "Filter to several facilities by prefixed id (`fac_<base32>`). Maps to `facility_id=in:<v,...>`.",
-            "maxItems": 100,
-            "type": "array",
-            "items": {
-              "type": "string"
-            }
-          },
-          "facility_name": {
-            "description": "Filter by exact facility name (server resolves to ids). Maps to `facility_name=eq:<v>`.",
-            "type": "string"
-          },
-          "facility_name_in": {
-            "description": "Filter by several exact facility names. Maps to `facility_name=in:<v,...>`.",
-            "maxItems": 100,
-            "type": "array",
-            "items": {
-              "type": "string"
-            }
-          },
-          "facility_name_contains": {
-            "description": "Filter by facility-name substring. Maps to `facility_name=contains:<v>`.",
-            "type": "string"
-          },
-          "camera_id": {
-            "description": "Filter to a single camera by prefixed id (`cam_<base32>`). Maps to `camera_id=eq:<v>`.",
-            "type": "string"
-          },
-          "camera_id_in": {
-            "description": "Filter to several cameras by prefixed id (`cam_<base32>`). Maps to `camera_id=in:<v,...>`.",
-            "maxItems": 100,
-            "type": "array",
-            "items": {
-              "type": "string"
-            }
-          },
-          "camera_name": {
-            "description": "Filter by exact camera name (server resolves to ids). Maps to `camera_name=eq:<v>`.",
-            "type": "string"
-          },
-          "camera_name_in": {
-            "description": "Filter by several exact camera names. Maps to `camera_name=in:<v,...>`.",
-            "maxItems": 100,
-            "type": "array",
-            "items": {
-              "type": "string"
-            }
-          },
-          "camera_name_contains": {
-            "description": "Filter by camera-name substring. Maps to `camera_name=contains:<v>`.",
-            "type": "string"
-          },
-          "use_case_id": {
-            "description": "Filter by use-case id (`uc_<base32>` — the per-version id from `list_use_cases`). Maps to `use_case_id=eq:<v>`.",
-            "type": "string"
-          },
-          "use_case_id_in": {
-            "description": "Filter by several use-case ids (`uc_<base32>`). Maps to `use_case_id=in:<v,...>`.",
-            "maxItems": 100,
-            "type": "array",
-            "items": {
-              "type": "string"
-            }
-          },
-          "use_case_name": {
-            "description": "Filter by exact use-case name (matches `custom_name`; server resolves to ids). Maps to `use_case_name=eq:<v>`.",
-            "type": "string"
-          },
-          "use_case_name_in": {
-            "description": "Filter by several exact use-case names. Maps to `use_case_name=in:<v,...>`.",
-            "maxItems": 100,
-            "type": "array",
-            "items": {
-              "type": "string"
-            }
-          },
-          "use_case_name_contains": {
-            "description": "Filter by use-case-name substring. Maps to `use_case_name=contains:<v>`.",
-            "type": "string"
-          },
-          "use_case_category": {
-            "description": "Filter by category bucket(s). Maps to `use_case_category=in:<v,...>`.",
-            "maxItems": 100,
-            "type": "array",
-            "items": {
-              "type": "string",
-              "enum": [
-                "ANOMALY",
-                "AREA_CONTROLS",
-                "BEHAVIOR",
-                "CUSTOM",
-                "ERGONOMICS",
-                "PPE",
-                "PUBLIC_SAFETY",
-                "VEHICLE"
-              ]
-            }
-          },
-          "use_case_template_type": {
-            "description": "Filter by template type(s) (e.g. `CLIMBING`, `HELMET`, `REBA`). Maps to `use_case_template_type=in:<v,...>`.",
-            "maxItems": 100,
-            "type": "array",
-            "items": {
-              "type": "string"
-            }
-          },
-          "severity": {
-            "description": "Filter by severity bucket(s). Maps to `severity=in:<v,...>`.",
-            "maxItems": 100,
-            "type": "array",
-            "items": {
-              "type": "string",
-              "enum": [
-                "LOW",
-                "MEDIUM",
-                "HIGH",
-                "CRITICAL"
-              ]
-            }
-          },
-          "analysis_status": {
-            "description": "Filter by analysis status (`completed`, `failed`). Maps to `analysis_status=in:<v,...>`.",
-            "maxItems": 100,
-            "type": "array",
-            "items": {
-              "type": "string",
-              "enum": [
-                "completed",
-                "failed"
-              ]
-            }
-          },
-          "alert_id": {
-            "description": "Filter by source alert id (`alt_<base32>`). Maps to `alert_id=eq:<v>`.",
-            "type": "string"
-          },
-          "alert_id_in": {
-            "description": "Filter by several source alert ids (`alt_<base32>`). Maps to `alert_id=in:<v,...>`.",
-            "maxItems": 100,
-            "type": "array",
-            "items": {
-              "type": "string"
-            }
-          },
-          "alert_created_after": {
-            "description": "Lower bound (inclusive) on the originating alert timestamp (ISO 8601 with offset). Combined with `alert_created_before` maps to `alert_created_at=between:<after>,<before>`; alone maps to `alert_created_at=gte:<after>`.",
-            "type": "string",
-            "format": "date-time",
-            "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d(?::[0-5]\\d(?:\\.\\d+)?)?(?:Z|([+-](?:[01]\\d|2[0-3]):[0-5]\\d)))$"
-          },
-          "alert_created_before": {
-            "description": "Upper bound (exclusive) on the originating alert timestamp. Combined with `alert_created_after` maps to `alert_created_at=between:<after>,<before>`; alone maps to `alert_created_at=lte:<before>`.",
-            "type": "string",
-            "format": "date-time",
-            "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d(?::[0-5]\\d(?:\\.\\d+)?)?(?:Z|([+-](?:[01]\\d|2[0-3]):[0-5]\\d)))$"
-          },
-          "analyzed_after": {
-            "description": "Lower bound (inclusive) on the analysis timestamp. Combined with `analyzed_before` maps to `analyzed_at=between:<after>,<before>`; alone maps to `analyzed_at=gte:<after>`.",
-            "type": "string",
-            "format": "date-time",
-            "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d(?::[0-5]\\d(?:\\.\\d+)?)?(?:Z|([+-](?:[01]\\d|2[0-3]):[0-5]\\d)))$"
-          },
-          "analyzed_before": {
-            "description": "Upper bound (exclusive) on the analysis timestamp. Combined with `analyzed_after` maps to `analyzed_at=between:<after>,<before>`; alone maps to `analyzed_at=lte:<before>`.",
-            "type": "string",
-            "format": "date-time",
-            "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d(?::[0-5]\\d(?:\\.\\d+)?)?(?:Z|([+-](?:[01]\\d|2[0-3]):[0-5]\\d)))$"
-          },
-          "sort": {
-            "description": "Sort key. `created_at`/`-created_at`; `-` prefix is descending. Default: `-created_at`. The id is appended as a tie-breaker.",
-            "type": "string",
-            "enum": [
-              "created_at",
-              "-created_at"
-            ]
-          },
-          "cursor": {
-            "description": "Opaque cursor from the previous response's `next_cursor`.",
-            "type": "string"
-          },
-          "limit": {
-            "default": 25,
-            "description": "Maximum number of items to return. Between 1 and 100; defaults to 25.",
-            "type": "integer",
-            "minimum": 1,
-            "maximum": 100
-          }
-        },
-        "additionalProperties": false
-      },
-      "annotations": {
-        "readOnlyHint": true
-      }
-    },
-    {
-      "name": "get_safety_score",
-      "title": "Get the workspace safety-compliance score",
-      "description": "Get the aggregated safety-compliance score (0–100) plus the underlying compliant / risk-exposure durations for the active workspace over the 7 days ending at `end`. A leading indicator: the share of monitored object-time that was compliant. Optionally scope to facilities with `facility_id_in`. For the score over time use `get_safety_score_series`; for the breakdown by use case use `get_use_case_safety_scores`; by site use `list_facility_safety_scores`. Note: the window is always the 7 days ending at `end`; `start` is optional and does not change it. Requires `leading_indicators:read`.",
-      "inputSchema": {
-        "$schema": "https://json-schema.org/draft/2020-12/schema",
-        "type": "object",
-        "properties": {
-          "start": {
-            "description": "Optional, and it does not change the window: the 7 days ending at `end` are always read.",
-            "type": "string",
-            "format": "date-time",
-            "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d(?::[0-5]\\d(?:\\.\\d+)?)?(?:Z|([+-](?:[01]\\d|2[0-3]):[0-5]\\d)))$"
-          },
-          "end": {
-            "type": "string",
-            "format": "date-time",
-            "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d(?::[0-5]\\d(?:\\.\\d+)?)?(?:Z|([+-](?:[01]\\d|2[0-3]):[0-5]\\d)))$",
-            "description": "Window end (exclusive): the 7 days ending here are read. Read as each facility's local wall-clock time, written as UTC: `2026-11-13T00:00:00Z` is local midnight at every facility. An offset is dropped, not applied: `2026-11-13T00:00:00+03:00` means the same as `2026-11-13T00:00:00Z`. If the plants in scope span several time zones, scores and durations are read in the most common of those zones, while PSIF alert counts keep each plant's own clock."
-          },
-          "facility_id_in": {
-            "description": "Prefixed facility ids (`fac_<base32>`) to scope to. Omit for all facilities the token can access. Discover ids via `list_facilities`.",
-            "maxItems": 100,
-            "type": "array",
-            "items": {
-              "type": "string"
-            }
-          }
-        },
-        "required": [
-          "end"
-        ],
-        "additionalProperties": false
-      },
-      "annotations": {
-        "readOnlyHint": true
-      }
-    },
-    {
-      "name": "get_safety_score_series",
-      "title": "Get the safety-compliance score over time",
-      "description": "Get the safety-compliance score (0–100) bucketed over a time window — the time-series companion to `get_safety_score`. Choose the bucket granularity with `group_by` (day, week, month). For a single rolled-up score use `get_safety_score`. The maximum range between `start` and `end` is 366 days. Requires `leading_indicators:read`.",
-      "inputSchema": {
-        "$schema": "https://json-schema.org/draft/2020-12/schema",
-        "type": "object",
-        "properties": {
-          "start": {
-            "type": "string",
-            "format": "date-time",
-            "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d(?::[0-5]\\d(?:\\.\\d+)?)?(?:Z|([+-](?:[01]\\d|2[0-3]):[0-5]\\d)))$",
-            "description": "Window start (inclusive). Read as each facility's local wall-clock time, written as UTC: `2026-11-13T00:00:00Z` is local midnight at every facility. An offset is dropped, not applied: `2026-11-13T00:00:00+03:00` means the same as `2026-11-13T00:00:00Z`. If the plants in scope span several time zones, scores and durations are read in the most common of those zones, while PSIF alert counts keep each plant's own clock. To reconcile PSIF alert counts with `count_alerts`, give it the same date and time written with `Z`, since it applies an offset instead of dropping it: `occurred_local_after` = `start` and `occurred_local_before` = just before `end`, for example `…T23:59:59.999Z` for an `end` at midnight (its upper bound is inclusive), with `scenario_template_type: [\"PSIF\"]` and `observation: false`."
-          },
-          "end": {
-            "type": "string",
-            "format": "date-time",
-            "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d(?::[0-5]\\d(?:\\.\\d+)?)?(?:Z|([+-](?:[01]\\d|2[0-3]):[0-5]\\d)))$",
-            "description": "Window end (exclusive), read like `start`: each facility's local wall-clock time, written as UTC."
-          },
-          "facility_id_in": {
-            "description": "Prefixed facility ids (`fac_<base32>`) to scope to. Omit for all facilities the token can access. Discover ids via `list_facilities`.",
-            "maxItems": 100,
-            "type": "array",
-            "items": {
-              "type": "string"
-            }
-          },
-          "group_by": {
-            "default": "week",
-            "description": "Bucket granularity. Defaults to week.",
-            "type": "string",
-            "enum": [
-              "day",
-              "week",
-              "month"
-            ]
-          }
-        },
-        "required": [
-          "start",
-          "end"
-        ],
-        "additionalProperties": false
-      },
-      "annotations": {
-        "readOnlyHint": true
-      }
-    },
-    {
-      "name": "get_use_case_safety_scores",
-      "title": "Get safety-compliance scores by use case",
-      "description": "Get the safety-compliance score (0–100), risk exposure, and PSIF alert count per use case (scenario) over a time window — the use-case axis of the safety score. Filter to specific use-cases with `use_case_id_in` (ids as returned by this tool or `list_top_hazards`). For the top-N riskiest scenarios use `list_top_hazards`; for one workspace-wide score use `get_safety_score`; by site use `list_facility_safety_scores`. The maximum range between `start` and `end` is 366 days. Requires `leading_indicators:read`.",
-      "inputSchema": {
-        "$schema": "https://json-schema.org/draft/2020-12/schema",
-        "type": "object",
-        "properties": {
-          "start": {
-            "type": "string",
-            "format": "date-time",
-            "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d(?::[0-5]\\d(?:\\.\\d+)?)?(?:Z|([+-](?:[01]\\d|2[0-3]):[0-5]\\d)))$",
-            "description": "Window start (inclusive). Read as each facility's local wall-clock time, written as UTC: `2026-11-13T00:00:00Z` is local midnight at every facility. An offset is dropped, not applied: `2026-11-13T00:00:00+03:00` means the same as `2026-11-13T00:00:00Z`. If the plants in scope span several time zones, scores and durations are read in the most common of those zones, while PSIF alert counts keep each plant's own clock. To reconcile PSIF alert counts with `count_alerts`, give it the same date and time written with `Z`, since it applies an offset instead of dropping it: `occurred_local_after` = `start` and `occurred_local_before` = just before `end`, for example `…T23:59:59.999Z` for an `end` at midnight (its upper bound is inclusive), with `scenario_template_type: [\"PSIF\"]` and `observation: false`."
-          },
-          "end": {
-            "type": "string",
-            "format": "date-time",
-            "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d(?::[0-5]\\d(?:\\.\\d+)?)?(?:Z|([+-](?:[01]\\d|2[0-3]):[0-5]\\d)))$",
-            "description": "Window end (exclusive), read like `start`: each facility's local wall-clock time, written as UTC."
-          },
-          "facility_id_in": {
-            "description": "Prefixed facility ids (`fac_<base32>`) to scope to. Omit for all facilities the token can access. Discover ids via `list_facilities`.",
-            "maxItems": 100,
-            "type": "array",
-            "items": {
-              "type": "string"
-            }
-          },
-          "use_case_id_in": {
-            "description": "Use-case ids to filter to, as returned in `use_case_id` by this tool or `list_top_hazards`. Omit for all use-cases.",
-            "maxItems": 100,
-            "type": "array",
-            "items": {
-              "type": "string"
-            }
-          }
-        },
-        "required": [
-          "start",
-          "end"
-        ],
-        "additionalProperties": false
-      },
-      "annotations": {
-        "readOnlyHint": true
-      }
-    },
-    {
-      "name": "list_top_hazards",
-      "title": "Rank safety scenarios by PSIF alerts and risk exposure",
-      "description": "Rank the workspace's safety scenarios (use-cases) over a time window — the drill-down into what is driving risk. PSIF scenarios with alerts come first, by `psif_alert_count`, then the rest by `risk_exposure_seconds`. Scenarios with no risk exposure and no PSIF alerts in the window are left out. COMPLIANCE scenarios carry `safety_score` + `risk_exposure_seconds`; PSIF scenarios carry `psif_alert_count` instead. Cap with `limit` for the top-N. For every scenario, quiet ones included, or scores filtered to specific use-cases use `get_use_case_safety_scores`; for the overall score use `get_safety_score`; by site use `list_facility_safety_scores`. The maximum range between `start` and `end` is 366 days. Requires `leading_indicators:read`.",
-      "inputSchema": {
-        "$schema": "https://json-schema.org/draft/2020-12/schema",
-        "type": "object",
-        "properties": {
-          "start": {
-            "type": "string",
-            "format": "date-time",
-            "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d(?::[0-5]\\d(?:\\.\\d+)?)?(?:Z|([+-](?:[01]\\d|2[0-3]):[0-5]\\d)))$",
-            "description": "Window start (inclusive). Read as each facility's local wall-clock time, written as UTC: `2026-11-13T00:00:00Z` is local midnight at every facility. An offset is dropped, not applied: `2026-11-13T00:00:00+03:00` means the same as `2026-11-13T00:00:00Z`. If the plants in scope span several time zones, scores and durations are read in the most common of those zones, while PSIF alert counts keep each plant's own clock. To reconcile PSIF alert counts with `count_alerts`, give it the same date and time written with `Z`, since it applies an offset instead of dropping it: `occurred_local_after` = `start` and `occurred_local_before` = just before `end`, for example `…T23:59:59.999Z` for an `end` at midnight (its upper bound is inclusive), with `scenario_template_type: [\"PSIF\"]` and `observation: false`."
-          },
-          "end": {
-            "type": "string",
-            "format": "date-time",
-            "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d(?::[0-5]\\d(?:\\.\\d+)?)?(?:Z|([+-](?:[01]\\d|2[0-3]):[0-5]\\d)))$",
-            "description": "Window end (exclusive), read like `start`: each facility's local wall-clock time, written as UTC."
-          },
-          "facility_id_in": {
-            "description": "Prefixed facility ids (`fac_<base32>`) to scope to. Omit for all facilities the token can access. Discover ids via `list_facilities`.",
-            "maxItems": 100,
-            "type": "array",
-            "items": {
-              "type": "string"
-            }
-          },
-          "limit": {
-            "description": "Cap the number of scenarios returned (in rank order). Omit to return all.",
-            "type": "integer",
-            "minimum": 1,
-            "maximum": 100
-          }
-        },
-        "required": [
-          "start",
-          "end"
-        ],
-        "additionalProperties": false
-      },
-      "annotations": {
-        "readOnlyHint": true
-      }
-    },
-    {
-      "name": "list_facility_safety_scores",
-      "title": "Get safety-compliance scores by plant",
-      "description": "Get the safety-compliance score (0–100), risk exposure, and PSIF alert count for each facility over a time window, ranked by risk exposure, ties by PSIF alert count — the leading-indicator breakdown by site. For one workspace-wide score use `get_safety_score`; for the breakdown by use case use `get_use_case_safety_scores`. The maximum range between `start` and `end` is 366 days. Requires `leading_indicators:read`.",
-      "inputSchema": {
-        "$schema": "https://json-schema.org/draft/2020-12/schema",
-        "type": "object",
-        "properties": {
-          "start": {
-            "type": "string",
-            "format": "date-time",
-            "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d(?::[0-5]\\d(?:\\.\\d+)?)?(?:Z|([+-](?:[01]\\d|2[0-3]):[0-5]\\d)))$",
-            "description": "Window start (inclusive). Read as each facility's local wall-clock time, written as UTC: `2026-11-13T00:00:00Z` is local midnight at every facility. An offset is dropped, not applied: `2026-11-13T00:00:00+03:00` means the same as `2026-11-13T00:00:00Z`. If the plants in scope span several time zones, scores and durations are read in the most common of those zones, while PSIF alert counts keep each plant's own clock. To reconcile PSIF alert counts with `count_alerts`, give it the same date and time written with `Z`, since it applies an offset instead of dropping it: `occurred_local_after` = `start` and `occurred_local_before` = just before `end`, for example `…T23:59:59.999Z` for an `end` at midnight (its upper bound is inclusive), with `scenario_template_type: [\"PSIF\"]` and `observation: false`."
-          },
-          "end": {
-            "type": "string",
-            "format": "date-time",
-            "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d(?::[0-5]\\d(?:\\.\\d+)?)?(?:Z|([+-](?:[01]\\d|2[0-3]):[0-5]\\d)))$",
-            "description": "Window end (exclusive), read like `start`: each facility's local wall-clock time, written as UTC."
-          },
-          "facility_id_in": {
-            "description": "Prefixed facility ids (`fac_<base32>`) to scope to. Omit for all facilities the token can access. Discover ids via `list_facilities`.",
-            "maxItems": 100,
-            "type": "array",
-            "items": {
-              "type": "string"
-            }
-          }
-        },
-        "required": [
-          "start",
-          "end"
-        ],
-        "additionalProperties": false
-      },
-      "annotations": {
-        "readOnlyHint": true
-      }
-    },
-    {
-      "name": "get_psif_metrics",
-      "title": "Get the workspace PSIF (serious-injury/fatality) metrics",
-      "description": "Get the workspace's PSIF (potential serious injury/fatality) leading-indicator metrics over a time window — the benchmark score (0–100), its trend, the count of facilities improving, and PSIF alert volume. For the overall safety-compliance score use `get_safety_score`; for the per-scenario risk breakdown use `list_top_hazards`. The maximum range between `start` and `end` is 366 days. Requires `leading_indicators:read`.",
-      "inputSchema": {
-        "$schema": "https://json-schema.org/draft/2020-12/schema",
-        "type": "object",
-        "properties": {
-          "start": {
-            "type": "string",
-            "format": "date-time",
-            "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d(?::[0-5]\\d(?:\\.\\d+)?)?(?:Z|([+-](?:[01]\\d|2[0-3]):[0-5]\\d)))$",
-            "description": "Window start (inclusive). Read as each facility's local wall-clock time, written as UTC: `2026-11-13T00:00:00Z` is local midnight at every facility. An offset is dropped, not applied: `2026-11-13T00:00:00+03:00` means the same as `2026-11-13T00:00:00Z`. If the plants in scope span several time zones, scores and durations are read in the most common of those zones, while PSIF alert counts keep each plant's own clock. To reconcile PSIF alert counts with `count_alerts`, give it the same date and time written with `Z`, since it applies an offset instead of dropping it: `occurred_local_after` = `start` and `occurred_local_before` = just before `end`, for example `…T23:59:59.999Z` for an `end` at midnight (its upper bound is inclusive), with `scenario_template_type: [\"PSIF\"]` and `observation: false`."
-          },
-          "end": {
-            "type": "string",
-            "format": "date-time",
-            "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d(?::[0-5]\\d(?:\\.\\d+)?)?(?:Z|([+-](?:[01]\\d|2[0-3]):[0-5]\\d)))$",
-            "description": "Window end (exclusive), read like `start`: each facility's local wall-clock time, written as UTC."
-          },
-          "facility_id_in": {
-            "description": "Prefixed facility ids (`fac_<base32>`) to scope to. Omit for all facilities the token can access. Discover ids via `list_facilities`.",
-            "maxItems": 100,
-            "type": "array",
-            "items": {
-              "type": "string"
-            }
-          }
-        },
-        "required": [
-          "start",
-          "end"
-        ],
-        "additionalProperties": false
-      },
-      "annotations": {
-        "readOnlyHint": true
-      }
-    },
-    {
-      "name": "get_psif_metrics_series",
-      "title": "Get the workspace PSIF metrics over time",
-      "description": "Get PSIF (potential serious injury/fatality) alert count and density bucketed over a time window — the time-series companion to `get_psif_metrics`. Choose the bucket granularity with `group_by` (day, week, month). For a single rolled-up set of PSIF metrics use `get_psif_metrics`. The maximum range between `start` and `end` is 366 days. Requires `leading_indicators:read`.",
-      "inputSchema": {
-        "$schema": "https://json-schema.org/draft/2020-12/schema",
-        "type": "object",
-        "properties": {
-          "start": {
-            "type": "string",
-            "format": "date-time",
-            "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d(?::[0-5]\\d(?:\\.\\d+)?)?(?:Z|([+-](?:[01]\\d|2[0-3]):[0-5]\\d)))$",
-            "description": "Window start (inclusive). Read as each facility's local wall-clock time, written as UTC: `2026-11-13T00:00:00Z` is local midnight at every facility. An offset is dropped, not applied: `2026-11-13T00:00:00+03:00` means the same as `2026-11-13T00:00:00Z`. If the plants in scope span several time zones, scores and durations are read in the most common of those zones, while PSIF alert counts keep each plant's own clock. To reconcile PSIF alert counts with `count_alerts`, give it the same date and time written with `Z`, since it applies an offset instead of dropping it: `occurred_local_after` = `start` and `occurred_local_before` = just before `end`, for example `…T23:59:59.999Z` for an `end` at midnight (its upper bound is inclusive), with `scenario_template_type: [\"PSIF\"]` and `observation: false`."
-          },
-          "end": {
-            "type": "string",
-            "format": "date-time",
-            "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d(?::[0-5]\\d(?:\\.\\d+)?)?(?:Z|([+-](?:[01]\\d|2[0-3]):[0-5]\\d)))$",
-            "description": "Window end (exclusive), read like `start`: each facility's local wall-clock time, written as UTC."
-          },
-          "facility_id_in": {
-            "description": "Prefixed facility ids (`fac_<base32>`) to scope to. Omit for all facilities the token can access. Discover ids via `list_facilities`.",
-            "maxItems": 100,
-            "type": "array",
-            "items": {
-              "type": "string"
-            }
-          },
-          "group_by": {
-            "default": "week",
-            "description": "Bucket granularity. Defaults to week.",
-            "type": "string",
-            "enum": [
-              "day",
-              "week",
-              "month"
-            ]
-          }
-        },
-        "required": [
-          "start",
-          "end"
-        ],
-        "additionalProperties": false
-      },
-      "annotations": {
-        "readOnlyHint": true
-      }
-    },
-    {
-      "name": "get_psif_density",
-      "title": "Get the workspace PSIF alert density",
-      "description": "Get the PSIF (potential serious injury/fatality) alert density — alerts per 1,000 eligible monitoring hours — over the trailing 7 days ending at `end`, plus the week-over-week change. For the PSIF benchmark score and alert volume use `get_psif_metrics`; for density bucketed over time use `get_psif_metrics_series`. Note: the window is always the trailing 7 days ending at `end`; `start` is optional and does not change it. Requires `leading_indicators:read`.",
-      "inputSchema": {
-        "$schema": "https://json-schema.org/draft/2020-12/schema",
-        "type": "object",
-        "properties": {
-          "start": {
-            "description": "Optional, and it does not change the window: the 7 days ending at `end` are always read.",
-            "type": "string",
-            "format": "date-time",
-            "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d(?::[0-5]\\d(?:\\.\\d+)?)?(?:Z|([+-](?:[01]\\d|2[0-3]):[0-5]\\d)))$"
-          },
-          "end": {
-            "type": "string",
-            "format": "date-time",
-            "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d(?::[0-5]\\d(?:\\.\\d+)?)?(?:Z|([+-](?:[01]\\d|2[0-3]):[0-5]\\d)))$",
-            "description": "Window end (exclusive): the 7 days ending here are read. Read as each facility's local wall-clock time, written as UTC: `2026-11-13T00:00:00Z` is local midnight at every facility. An offset is dropped, not applied: `2026-11-13T00:00:00+03:00` means the same as `2026-11-13T00:00:00Z`. If the plants in scope span several time zones, scores and durations are read in the most common of those zones, while PSIF alert counts keep each plant's own clock."
-          },
-          "facility_id_in": {
-            "description": "Prefixed facility ids (`fac_<base32>`) to scope to. Omit for all facilities the token can access. Discover ids via `list_facilities`.",
-            "maxItems": 100,
-            "type": "array",
-            "items": {
-              "type": "string"
-            }
-          }
-        },
-        "required": [
-          "end"
-        ],
-        "additionalProperties": false
-      },
-      "annotations": {
-        "readOnlyHint": true
       }
     }
   ]

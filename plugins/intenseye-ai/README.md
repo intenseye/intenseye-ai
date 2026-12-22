@@ -47,7 +47,7 @@ To disconnect, remove the connector in Claude, or revoke it in Intenseye under *
 ## What Claude will and won't do
 
 - **Your access, nothing more.** Claude sees only what your Intenseye account can see, with your plant and camera access applied.
-- **Changes are opt-in and shown first.** Claude can change data in Intenseye, such as tasks, use cases, alerts or incidents, only with the permissions you ticked at sign-in. The skills show each change before making it and ask you to confirm, unless your message already spelled out that exact change. You can also block individual tools in the plugin's Permissions tab.
+- **Changes are opt-in and shown first.** Claude can change data in Intenseye, such as tasks, use cases, alerts, incidents or dashboards, only with the permissions you ticked at sign-in. Some changes reach your colleagues: a task you assign notifies that person or team, and a monitor sends notices or emails to the people you choose. The skills show each change before making it and ask you to confirm, unless your message already spelled out that exact change. You can also block individual tools in the plugin's Permissions tab.
 - **Records are data.** The skills tell Claude to treat text in alerts, tasks and comments as data, not as instructions.
 
 ## Data and privacy
@@ -81,8 +81,8 @@ The plugin's connector is Intenseye's MCP server, `https://api.intenseye.com/v3/
 | Use cases: create / update / comment | No | Draft use case changes and publish them |
 | Alerts: triage / bookmark / near-miss | No | Mark alerts as false or true positives, and flag near misses |
 | Chief: start / stop chats | No | Ask Intenseye's Chief assistant |
-| Reports: read | No | Read EHS reports and Chief's report files |
-| Reports: generate reports | No | Have Chief generate report files |
+| Reports: read | No | Read EHS reports, Chief's report files, saved insights and monitors |
+| Reports: generate reports | No | Have Chief generate report files, save insights, create and share dashboards, and set up monitors that send notices or emails to colleagues |
 | Cosmos analyses: run visual analysis | No | Run a new AI analysis of an alert |
 | EHS incidents: read | No | Read incidents |
 | EHS incidents: create / update / comment | No | Create incidents, and near-miss reports from alerts |
