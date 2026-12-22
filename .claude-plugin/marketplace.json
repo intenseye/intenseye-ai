@@ -10,8 +10,8 @@
     {
       "name": "intenseye-ai",
       "source": "./plugins/intenseye-ai",
-      "version": "0.1.11",
-      "description": "Daily safety briefings, alert investigations and corrective tasks",
+      "version": "0.1.12",
+      "description": "Daily safety briefings, alert investigations and corrective actions",
       "author": {
         "name": "Intenseye AI Team"
       },

@@ -5,35 +5,35 @@ description: A weekly safety report for one Intenseye plant or the whole workspa
 
 # Weekly site report
 
-Intenseye tools: `list_facilities`, `get_safety_score`, `get_safety_score_series`, `list_facility_safety_scores`, `get_psif_metrics`, `get_psif_density`, `list_top_hazards`, `count_alerts`, `list_tasks`.
+Intenseye tools: `list_facilities`, `get_safety_overview`, `count_alerts`, `list_tasks`.
 
 ## Window
 
 - **Default: the last 7 days, today included**, as the dashboard counts "Last 7 days": today and the six days before, by each plant's own calendar. Intenseye reads every time as each plant's own clock, written with a `Z`. On 8 December:
   - Alert tools: `occurred_local_after` / `occurred_local_before`, for example `2026-12-02T00:00:00Z` to `2026-12-08T23:59:59.999Z`.
-  - Score, PSIF and use case tools: `start` / `end` for the same days, for example `2026-12-02T00:00:00Z` to `2026-12-09T00:00:00Z`.
+  - `get_safety_overview`: `start` / `end` for the same days, for example `2026-12-02T00:00:00Z` to `2026-12-09T00:00:00Z`. Its views `summary` and `psif_density` always cover the 7 days ending at `end`, so leave `start` out for those two.
 - **The week before:** the seven days before that, set the same way.
 - **Today isn't over yet:** say the figures cover the week so far. Still compare with the week before, as the dashboard does.
 - If the user names a week or dates, use those instead.
 
 ## Steps
 
-For one plant, pass its ID to every tool: `facility_id_in: [<id>]` for the score, PSIF and use case tools, and `facility_id` for alerts and tasks. For the whole workspace, leave the plant filter out.
+For one plant, pass its ID to every tool: `facility_ids: [<id>]` for `get_safety_overview`, and `facility_id` for alerts and tasks. For the whole workspace, leave the plant filter out.
 
 1. **Plants.** Call `list_facilities` and match the plant the user named. If several match, ask which one.
 2. **Safety score.**
-   - Call `get_safety_score` with `end` at the end of the window, and again with `end` at its start: the week's score and the week before's. Give the change in points; the dashboard shows 0.9 points as "+0.9%".
-   - Call `get_safety_score_series` with `group_by: "day"` for how the score moved through the week.
-   - For the whole workspace, also call `list_facility_safety_scores` for the top and the lowest plant.
-3. **Alerts.** Take every alert count from `count_alerts`, so the numbers agree: the score, PSIF and use case tools count PSIF alerts differently.
+   - Call `get_safety_overview` with `view: "summary"` and `end` at the end of the window, and again with `end` at its start: the week's score and the week before's. Give the change in points; the dashboard shows 0.9 points as "+0.9%".
+   - Call it with `view: "score_series"` and `group_by: "day"` for how the score moved through the week.
+   - For the whole workspace, also call it with `view: "facilities"` for the top and the lowest plant.
+3. **Alerts.** Take every alert count from `count_alerts`, so the numbers agree: `get_safety_overview` counts PSIF alerts differently.
    - **Plant totals:** with `group_by: ["facility"]`, count all alerts, PSIF alerts (`scenario_template_type: ["PSIF"]`) and high-severity alerts (`severity: ["HIGH"]`), each for the week and for the week before.
    - **Use cases:** for the week, count all alerts with `group_by: ["use_case", "day"]`. If `truncated` is true, say this table shows the largest groups, and use `total` for the overall number.
    - Pass `observation: false` to every call, as the dashboard leaves silent-observation alerts out by default, and `limit: 1000`.
    - Several rows can belong to one use case (one per camera rule), so add up the rows that share a `name` and `custom_name`. Name each use case by its `custom_name`, or by its `name` in plain words if it has none (for example, `STATIC_DELIMITATION_AREA` becomes "Static delimitation areas").
 4. **PSIF risk.**
-   - Call `get_psif_metrics`: `facilities_improving` of `facilities_total` are the plants whose PSIF alerts per 1,000 monitored hours fell, or stayed at zero, against the 7 days before. Its benchmark score is the same share as a percentage.
-   - Call `get_psif_density` with `end` at the end of the window: alerts per 1,000 monitored hours and the week-over-week change, a fraction (`-0.2` means down 20%).
-5. **Top use cases.** Call `list_top_hazards` with `limit: 5`. It ranks use cases by PSIF alerts first, then by risk exposure.
+   - Call `get_safety_overview` with `view: "psif_metrics"`: `facilities_improving` of `facilities_total` are the plants whose PSIF alerts per 1,000 monitored hours fell, or stayed at zero, against the 7 days before. Its benchmark score is the same share as a percentage.
+   - Call it with `view: "psif_density"` and `end` at the end of the window: alerts per 1,000 monitored hours and the week-over-week change, a fraction (`-0.2` means down 20%).
+5. **Top use cases.** Call `get_safety_overview` with `view: "top_hazards"` and `limit: 5`. It ranks use cases by PSIF alerts first, then by risk exposure.
 6. **Tasks.** Call `list_tasks` with `status: ["TODO", "INPROGRESS"]`, `limit: 100` and `fields: ["name", "status", "due_date", "alert_type"]`. While `has_more` is true, repeat the same call with `cursor` set to its `next_cursor`, up to five pages; if more remain, say the counts are partial.
    - An open task is overdue when its `due_date` is before now; one without a due date is not.
    - It is tied to a top use case when its `alert_type` or title names one of the use cases from step 5.

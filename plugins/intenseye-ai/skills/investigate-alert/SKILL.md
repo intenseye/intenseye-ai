@@ -16,7 +16,7 @@ Intenseye tools: `get_alert`, `list_alerts`, `count_alerts`, `list_facilities`, 
 2. **Say what happened** in two or three sentences:
    - which rule (use case) fired, its severity, and when, in the plant's local time;
    - which plant, and which camera and area (`get_camera` gives the camera's name).
-   - Alert images and video don't come through the connector. If the user wants to see them, point to the alert's page in the Intenseye dashboard. Never describe faces or try to identify people.
+   - You don't receive alert images or video. If the user wants to see them, say that the Intenseye alert viewer can show an anonymized image inside Claude, if the app supports it and "Alert visuals: read" is ticked. Otherwise point to the alert's page in the Intenseye dashboard. Never describe faces or try to identify people.
 3. **Look for a pattern** over the previous 7 days, in local time: once for the same camera, once for the same rule at the same plant. Count the alerts with `count_alerts` (`group_by: ["use_case", "day"]`) and read their times with `list_alerts` (`limit: 100`; when `has_more` is true, say the times cover only the latest 100). Report how many there were and when they cluster, for example "6 times this week, 4 of them after 21:00". A count is a finding; a reason for it is a guess, so word it as one: "could mean a routine task, worth checking". Say whether this alert was marked as a false positive or an observation.
 4. **Check for linked tasks.**
    - Call `list_tasks` with `linked_to_type: alert` and `linked_to_id` set to the alert's ID.

@@ -5,7 +5,7 @@ description: A short daily safety briefing for each Intenseye plant. Covers yest
 
 # Daily safety briefing
 
-Intenseye tools: `list_facilities`, `count_alerts`, `list_facility_safety_scores`, `list_top_hazards`, `list_alerts`, `get_camera`, `list_tasks`.
+Intenseye tools: `list_facilities`, `count_alerts`, `get_safety_overview`, `list_alerts`, `get_camera`, `list_tasks`.
 
 ## Window
 
@@ -13,7 +13,7 @@ Intenseye reads every time below as each plant's own clock, written with a `Z`: 
 
 - **Default: yesterday.** Take yesterday's date; if you don't know today's date, ask.
   - Alert tools: `occurred_local_after` = `<yesterday>T00:00:00Z`, `occurred_local_before` = `<yesterday>T23:59:59.999Z`.
-  - Score and use case tools: `start` = `<yesterday>T00:00:00Z`, `end` = `<today>T00:00:00Z`.
+  - `get_safety_overview`: `start` = `<yesterday>T00:00:00Z`, `end` = `<today>T00:00:00Z`.
 - **Comparison: the day before**, set the same way.
 - **A day not over yet:** find the current time if you can. If it is still `<yesterday>` at a plant, its figures cover the day so far: say so, and leave out its comparison. If you can't find the time and the plants span several time zones, say the day may not have been over at every plant.
 - **"Last night" or a shift:** the same clock, with those hours.
@@ -22,16 +22,16 @@ Intenseye reads every time below as each plant's own clock, written with a `Z`: 
 ## Steps
 
 1. **Plants.** Call `list_facilities` with the fields `name` and `time_zone_id`.
-   - Keep only the plants the user named, if any. Pass their IDs to every tool: `facility_id_in` for the score and use case tools, `facility_id` or `facility_id_in` for alerts.
+   - Keep only the plants the user named, if any. Pass their IDs to every tool: `facility_ids` for `get_safety_overview`, `facility_id` or `facility_id_in` for alerts.
    - If no plants are visible, say so and stop.
-2. **Alert counts.** Take every alert count from `count_alerts`, so the numbers agree: the score and use case tools count PSIF alerts (potential serious injury or fatality) differently.
+2. **Alert counts.** Take every alert count from `count_alerts`, so the numbers agree: `get_safety_overview` counts PSIF alerts (potential serious injury or fatality) differently.
    - **Plant totals:** with `group_by: ["facility"]`, count all alerts, PSIF alerts (`scenario_template_type: ["PSIF"]`) and high-severity alerts (`severity: ["HIGH"]`), each for the window and for the comparison window.
    - **Use cases:** for the window, count all alerts with `group_by: ["facility", "use_case"]`. If `truncated` is true, say this breakdown shows the largest groups.
    - Pass `observation: false` to every call, as the dashboard leaves silent-observation alerts out by default, and `limit: 1000`, as the default of 100 rows is easy to pass.
    - Several rows can belong to one use case (one per camera rule). Add up the rows that share a `name` and `custom_name`.
    - Name each use case by its `custom_name`, or by its `name` in plain words if it has none (for example, `STATIC_DELIMITATION_AREA` becomes "Static delimitation areas").
-3. **Scores.** Call `list_facility_safety_scores` for the window and for the comparison window. It gives each plant's safety score (0–100) and its risk exposure. It reads scores on the clock of the most common time zone in its scope, so if the plants span several time zones, call it once per time zone, with that zone's plants in `facility_id_in`.
-4. **Top use cases.** Call `list_top_hazards` for the window with `limit: 5`. It ranks use cases by PSIF alerts first, then by risk exposure.
+3. **Scores.** Call `get_safety_overview` with `view: "facilities"` for the window and for the comparison window. It gives each plant's safety score (0–100) and its risk exposure. It reads scores on the clock of the most common time zone in its scope, so if the plants span several time zones, call it once per time zone, with that zone's plants in `facility_ids`.
+4. **Top use cases.** Call `get_safety_overview` with `view: "top_hazards"` and `limit: 5` for the window. It ranks use cases by PSIF alerts first, then by risk exposure.
 5. **Examples.** Only for a plant with high-severity or PSIF alerts: call `list_alerts` for that plant and window, with `severity: ["HIGH"]` or `scenario_template_type: ["PSIF"]` and `limit: 3`. Name each example's camera with `get_camera`.
 6. **Overdue tasks.** Only for a plant with PSIF alerts: call `list_tasks` for that plant with `status: ["TODO", "INPROGRESS"]`, `due_before` set to now, `limit: 100` and `fields: ["name", "due_date", "alert_type"]`; say so when `has_more` is true. Keep the tasks about a PSIF use case: the `alert_type` is `PSIF`, or the `alert_type` or title names a PSIF use case from step 4.
 
