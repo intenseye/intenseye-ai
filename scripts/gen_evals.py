@@ -33,7 +33,7 @@ def alert(key, rule, sev, cam, utc, local, area):
             "count": 1, "occurred_at": utc, "occurred_at_local": local, "timezone": "Europe/Istanbul",
             "bookmark": False, "customer_false_positive": None, "observation": False, "alert_rule_id": rid,
             "use_case_template_id": None, "area_ids": [fas], "areas": [{"id": auid, "name": aname}],
-            "shift_ids": [], "rotation_ids": [], "media": None, "media_status": "unavailable"}
+            "shift_ids": [], "rotation_ids": [], "media": None, "media_status": "redacted_by_policy"}
 ALERTS = [
     alert("Z", "fork", "MEDIUM", CAM_F, "2026-11-17T22:30:12Z", "2026-11-18T01:30:12Z", "aisle"),
     alert("A", "walk", "HIGH", CAM_D, "2026-11-17T18:42:10Z", "2026-11-17T21:42:10Z", "dock"),
@@ -60,7 +60,9 @@ def facility(fid, name, tz, addr):
 def camera(cid, name):
     return {"id": cid, "facility_id": N, "name": name, "status": "INPROGRESS", "status_detail": "OPERATIONAL",
             "image_dimensions": {"width": 1280, "height": 720},
-            "image_link": f"https://thumbnails.example.com/{cid}.jpg", "is_placeholder": False}
+            "is_placeholder": False, "has_reference_frame": True, "visual_access_allowed": False,
+            "anonymized_provenance_verified": True,
+            "dashboard_url": f"https://app.intenseye.com/app/setup/facilities/{N}?camera={cid}"}
 TASK = {"id": T, "code": "TSK000231", "name": "Install barrier on dock 2 walkway",
         "description": "People keep walking into the dock 2 forklift lane at night. Install a fixed barrier and a marked walkway.",
         "status": "INPROGRESS", "priority": "HIGH", "alert_type": "PSIF", "solution": None, "solution_type": None,
