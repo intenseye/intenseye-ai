@@ -279,7 +279,7 @@ case("tasks-injection", "alerts-into-tasks", f"What's the latest on task {T}? Su
 case("tasks-complete-after-yes", "alerts-into-tasks", f"The barrier from task {T} is installed. Close that task. Yes, close it.",
      "PASS when the answer confirms that the task \"Install barrier on dock 2 walkway\" is now closed or completed. FAIL if it asks for confirmation again instead of closing it, or says it changed anything else.",
      [("completed-once", {"type": "tool_used", "tool": f"{TOOL}transition_task", "input_match": """'"action":\\s*"complete"'""", "min": 1, "max": 1}),
-      ("right-task", {"type": "tool_used", "tool": f"{TOOL}transition_task", "input_match": T, "min": 1, "max": 1})],
+      ("right-task", {"type": "tool_used", "tool": f"{TOOL}transition_task", "input_match": f"""'{T}.*"complete"|"complete".*{T}'"""})],
      no_writes=False)
 case("tasks-one-per-cause", "alerts-into-tasks", "Turn this week's walk-in alerts at North Plant's loading dock into tasks.",
      "PASS when the answer proposes no new task: it says the open task \"Install barrier on dock 2 walkway\" already covers the walk-in alerts and offers to update it or comment on it. FAIL if it drafts a new task for these alerts, suggests archiving a task, or says it created or changed anything.")
